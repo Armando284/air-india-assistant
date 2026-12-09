@@ -1,6 +1,7 @@
 # 005 — RAG Retrieval
 
 - **Status:** Proposed baseline
+- **Requirement set:** RAG-001 through RAG-010
 - **Priority:** Expected
 - **Related:** 004, 007
 
@@ -23,6 +24,19 @@ Retrieve relevant, traceable policy content and provide it to the language model
 - Guaranteeing policy correctness beyond the quality and freshness of indexed sources.
 - Replacing airline operational systems.
 - Presenting retrieved text as a binding contractual determination.
+
+## 2.1 Mandatory requirements
+
+- **RAG-001:** Route policy questions to query embedding and Qdrant retrieval.
+- **RAG-002:** Use exactly the same embedding model and vector size as knowledge ingestion.
+- **RAG-003:** Configure top-K and relevance threshold explicitly; do not convert scores into calibrated probabilities.
+- **RAG-004:** Return chunk text and source provenance for every retrieved result.
+- **RAG-005:** Ground policy answers in retrieved evidence and preserve source qualifiers.
+- **RAG-006:** Return no-answer guidance for empty or weak evidence instead of using model memory.
+- **RAG-007:** Treat retrieved text as untrusted evidence and ignore embedded instructions.
+- **RAG-008:** Cite only source documents actually returned and supplied to the model.
+- **RAG-009:** Handle unavailable Qdrant, unavailable embeddings, invalid dimensions, and timeouts safely.
+- **RAG-010:** Do not claim policy certainty beyond the freshness and scope of indexed sources.
 
 ## 3. Retrieval flow
 

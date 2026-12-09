@@ -1,6 +1,7 @@
 # 001 — Project Foundation
 
 - **Status:** Proposed baseline
+- **Requirement set:** FOUNDATION-001 through FOUNDATION-010
 - **Priority:** Core
 - **Owner:** Project
 - **Related:** All other specifications
@@ -36,6 +37,19 @@ This specification defines shared constraints. Feature-specific behavior belongs
 4. **Graceful degradation:** Missing providers or unavailable services must produce understandable errors, not fabricated answers.
 5. **Explainability:** The implementation must be understandable and defensible in a technical review.
 6. **Small scope:** Prefer a working, testable implementation over unnecessary abstractions.
+
+## 3.1 Mandatory requirements
+
+- **FOUNDATION-001:** Build a responsive Next.js App Router chat application in TypeScript.
+- **FOUNDATION-002:** Identify the assistant as a demonstration inspired by Air India, not as an official representative.
+- **FOUNDATION-003:** Keep LLM, embedding, and Qdrant credentials server-only.
+- **FOUNDATION-004:** Validate external requests and model/tool outputs at runtime.
+- **FOUNDATION-005:** Return explicit loading, success, empty, and safe error states.
+- **FOUNDATION-006:** Maintain a documented mock-data boundary and disclose demo flight information in the UI.
+- **FOUNDATION-007:** Provide `.env.example` and fail visibly on missing required server configuration.
+- **FOUNDATION-008:** Support local startup, linting, type checking, tests, a production build, and public deployment.
+- **FOUNDATION-009:** Document implemented behavior, limitations, setup, decisions, and verification.
+- **FOUNDATION-010:** Do not add authentication, booking, payment, live inventory, or cross-device persistence to the initial exercise.
 
 ## 4. Technology baseline
 

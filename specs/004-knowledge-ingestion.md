@@ -1,6 +1,7 @@
 # 004 — Knowledge Ingestion
 
 - **Status:** Proposed baseline
+- **Requirement set:** INGEST-001 through INGEST-010
 - **Priority:** Expected
 - **Related:** 001, 005, 007
 
@@ -25,6 +26,19 @@ Create a repeatable process to collect, normalize, chunk, embed, and index Air I
 - Ingesting private passenger data.
 - Continuous real-time synchronization.
 - Treating search-engine snippets or unverified third-party pages as authoritative policy.
+
+## 2.1 Mandatory requirements
+
+- **INGEST-001:** Maintain a small curated corpus of approved public official policy/help sources.
+- **INGEST-002:** Normalize text deterministically and preserve headings, lists, numbers, units, and qualifiers.
+- **INGEST-003:** Assign stable chunk IDs derived from source identity and content.
+- **INGEST-004:** Store source URL, title, retrieval date, content hash, language, section title, and embedding model metadata.
+- **INGEST-005:** Use one explicitly configured embedding model and vector size for ingestion and retrieval.
+- **INGEST-006:** Fail visibly when credentials, source processing, embeddings, or dimensions are invalid.
+- **INGEST-007:** Upsert idempotently and remove or version stale chunks when source content changes.
+- **INGEST-008:** Report source, chunk, skipped, updated, removed, and error counts.
+- **INGEST-009:** Keep ingestion separate from chat requests and server credentials server-only.
+- **INGEST-010:** Document a reproducible ingestion command and embedding/quota assumptions.
 
 ## 3. Source selection
 

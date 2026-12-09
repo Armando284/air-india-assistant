@@ -1,6 +1,7 @@
 # 003 — Conversation Management
 
 - **Status:** Proposed baseline
+- **Requirement set:** CONVERSATION-001 through CONVERSATION-010
 - **Priority:** Core
 - **Related:** 002, 007
 
@@ -22,6 +23,19 @@ Maintain enough conversation history for the assistant to understand follow-up q
 - Durable server-side history.
 - Conversation sharing or export.
 - Cross-device synchronization.
+
+## 2.1 Mandatory requirements
+
+- **CONVERSATION-001:** Preserve user and assistant message order in chronological order.
+- **CONVERSATION-002:** Keep transcript, model context, and structured domain state as separate concepts.
+- **CONVERSATION-003:** Send only validated, bounded prior context to the server.
+- **CONVERSATION-004:** Reject empty, malformed, oversized, or unsupported chat payload roles.
+- **CONVERSATION-005:** Retain latest structured flight results only for resolution within the current conversation.
+- **CONVERSATION-006:** Resolve a unique flight follow-up from structured results and ask for clarification otherwise.
+- **CONVERSATION-007:** Remove prior context and structured state after a new-chat action.
+- **CONVERSATION-008:** Never accept a client-supplied system prompt or arbitrary tool definitions.
+- **CONVERSATION-009:** Truncation must prefer recent turns and must not claim memory beyond retained context.
+- **CONVERSATION-010:** Reload persistence is optional and must not be advertised unless implemented and tested.
 
 ## 3. Session model
 

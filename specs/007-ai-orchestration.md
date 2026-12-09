@@ -1,6 +1,7 @@
 # 007 — AI Orchestration
 
 - **Status:** Proposed baseline
+- **Requirement set:** ORCHESTRATION-001 through ORCHESTRATION-010
 - **Priority:** Core
 - **Related:** 002, 003, 005, 006
 
@@ -25,6 +26,19 @@ Coordinate the LLM, conversation context, policy retrieval, and flight-search ca
 - Open-ended web browsing by the model.
 - Unrestricted tool execution.
 - Multi-agent orchestration framework unless a concrete need is demonstrated.
+
+## 2.1 Mandatory requirements
+
+- **ORCHESTRATION-001:** Validate the chat request, bounded context, and server-owned instructions before routing.
+- **ORCHESTRATION-002:** Route policy questions to RAG, flight searches to mock flight search, and follow-ups to structured conversation state.
+- **ORCHESTRATION-003:** Ask only for missing required flight parameters rather than guessing.
+- **ORCHESTRATION-004:** Handle general and unsupported requests within the assistant's stated scope.
+- **ORCHESTRATION-005:** Use narrow Zod-validated tool contracts and typed outputs.
+- **ORCHESTRATION-006:** Never expose privileged prompts, environment values, secrets, or stack traces.
+- **ORCHESTRATION-007:** Return controlled invalid-request, provider, retrieval, tool, timeout, and unexpected-error categories.
+- **ORCHESTRATION-008:** Include a correlation identifier in server logs and a safe identifier/message in controlled responses where appropriate.
+- **ORCHESTRATION-009:** Document the routing implementation and SDK compatibility.
+- **ORCHESTRATION-010:** Do not claim tool or provider success unless a typed successful result was received.
 
 ## 3. Request flow
 

@@ -1,6 +1,7 @@
 # 002 — Chat Interface
 
 - **Status:** Proposed baseline
+- **Requirement set:** CHAT-001 through CHAT-012
 - **Priority:** Core
 - **Related:** 001, 003, 007
 
@@ -25,6 +26,21 @@ Provide a polished, accessible chat interface through which a visitor can ask ai
 - Editing previously sent messages.
 - Voice input or voice output.
 - Ticket checkout or booking.
+
+## 2.1 Mandatory requirements
+
+- **CHAT-001:** Show a welcome state and representative suggested prompts.
+- **CHAT-002:** Submit a message with Enter or the send control; Shift+Enter creates a newline.
+- **CHAT-003:** Display submitted user messages immediately and prevent duplicate pending submissions.
+- **CHAT-004:** Render loading, streaming where supported, success, retry, and provider-unavailable states.
+- **CHAT-005:** Render assistant text as safe text/Markdown, never as executable HTML.
+- **CHAT-006:** Preserve a failed request's transcript and offer retry or a clear next step.
+- **CHAT-007:** Require an explicit user action before clearing a conversation.
+- **CHAT-008:** Keep the composer usable at mobile widths and above virtual-keyboard constraints.
+- **CHAT-009:** Label every demo flight result and keep booking-language out of the UI.
+- **CHAT-010:** Use semantic controls, accessible labels, keyboard navigation, and visible focus.
+- **CHAT-011:** Announce meaningful status updates without repeatedly announcing the full transcript.
+- **CHAT-012:** Respect reduced-motion preferences and communicate status without relying on color alone.
 
 ## 3. User experience
 

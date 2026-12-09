@@ -1,6 +1,6 @@
 # Architecture
 
-- **Status:** Proposed implementation architecture
+- **Status:** Audited baseline; implementation pending
 - **Related specifications:** `specs/001` through `specs/007`
 
 ## 1. System overview
@@ -42,6 +42,7 @@ flowchart TD
 - Creates server-owned model instructions.
 - Routes the request to retrieval, flight search, or a general response path.
 - Normalizes errors and response shape.
+- The exact payload contract must use Zod and must separate `messages`, `currentMessage`, and bounded structured state. It must not accept system/tool messages or arbitrary tool arguments.
 
 ### 2.3 Orchestrator
 A small server-side module, not a separate service. It coordinates:

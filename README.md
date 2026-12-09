@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Air India Assistant
 
-## Getting Started
+An in-progress technical exercise implementing an Air India-inspired conversational assistant. It demonstrates grounded policy answers, deterministic mock flight search, and contextual multi-turn conversation.
 
-First, run the development server:
+## Current status
+
+The repository contains the Next.js foundation and approved specifications. Application features, tests, knowledge data, environment configuration, and deployment setup are not implemented yet. GitHub Issues are the implementation backlog.
+
+## Planned stack
+
+- Next.js App Router and React
+- TypeScript in strict mode
+- Tailwind CSS
+- Zod
+- Vercel AI SDK
+- Groq or a verified alternative for LLM generation
+- Qdrant Cloud for vector retrieval
+- Vitest for unit and integration tests
+- Vercel for public deployment
+- pnpm as the package manager
+
+## Local development
+
+Install dependencies and start the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+corepack pnpm install
+corepack pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Before implementation is complete, provider credentials and the ingestion workflow are not yet available. Do not place secrets in source or use `NEXT_PUBLIC_` environment variables for them.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Repository navigation
 
-## Learn More
+- `specs/` - feature requirements and acceptance criteria
+- `docs/` - architecture, technical decisions, testing, deployment, and traceability
+- `src/` - application source code
+- `scripts/` - operational scripts such as knowledge ingestion
 
-To learn more about Next.js, take a look at the following resources:
+See [the project specifications](./specs/001-project-foundation.md) and [the architecture](./docs/architecture.md) for the implementation baseline.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scope boundary
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This demo does not represent an official Air India service. It will not provide live flight inventory, real fares, ticket purchase, payment, cancellation, or reservation operations. Mock flight results must be labeled as sample data.

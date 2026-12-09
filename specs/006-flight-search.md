@@ -1,6 +1,7 @@
 # 006 — Flight Search
 
 - **Status:** Proposed baseline
+- **Requirement set:** FLIGHT-001 through FLIGHT-011
 - **Priority:** Expected
 - **Related:** 003, 007
 
@@ -22,6 +23,20 @@ Allow users to request flight information and receive results from a determinist
 - Live inventory or real-time fare guarantees.
 - Passenger details.
 - Claims that mock availability is real.
+
+## 2.1 Mandatory requirements
+
+- **FLIGHT-001:** Search only by the supported origin, destination, and ISO departure date.
+- **FLIGHT-002:** Resolve supported city names and IATA codes through a documented airport catalog.
+- **FLIGHT-003:** Validate malformed, unsupported, impossible, and same-origin/destination requests.
+- **FLIGHT-004:** Resolve relative dates under one documented timezone policy and do not silently substitute a date.
+- **FLIGHT-005:** Return typed fixture matches and sort them by departure time.
+- **FLIGHT-006:** Return an honest zero-result response when no fixture matches.
+- **FLIGHT-007:** Label every flight result as mock/demo data and never imply a purchasable real seat.
+- **FLIGHT-008:** Preserve structured results for in-conversation follow-up resolution.
+- **FLIGHT-009:** Resolve exactly one matching prior flight or ask for clarification.
+- **FLIGHT-010:** Do not infer flight details from free-form prose when structured results are unavailable.
+- **FLIGHT-011:** Do not expose booking, payment, cancellation, or ticket-change functionality.
 
 ## 3. Search input
 
