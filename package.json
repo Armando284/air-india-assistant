@@ -9,8 +9,10 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@ai-sdk/groq": "^4.0.92",
     "@ai-sdk/openai": "^4.0.131",
     "@ai-sdk/react": "^4.0.197",
+    "@qdrant/js-client-rest": "^1.20.0",
     "ai": "^7.1.2",
     "next": "16.5.1",
     "react": "19.3.1",
