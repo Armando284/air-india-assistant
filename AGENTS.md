@@ -210,6 +210,10 @@ For every task:
 
 Do not begin another implementation task before the current task has been verified and committed.
 
+After each atomic task is completed and verified, create its atomic Git commit before moving on.
+
+When an Issue is finished (all required tasks/acceptance criteria complete), push the branch to `origin` and create a PR targeting `main`, then merge it after required checks pass. After merge, update the GitHub Issue state (close/comment with evidence) so the tracker reflects reality.
+
 If a task reveals an unrelated problem, create a separate GitHub Issue instead of expanding the current task.
 
 ### 4.4 Atomic Git Commits
@@ -226,6 +230,7 @@ Rules:
 - Do not commit failing or knowingly incomplete implementations.
 - Inspect `git status` and `git diff` before committing.
 - Include relevant tests and documentation in the same commit when they belong to the task.
+- After finishing an Issue, push commits to `origin`, create a PR to `main`, merge it, and update the Issue state.
 
 Use Conventional Commits:
 
