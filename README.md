@@ -13,11 +13,20 @@ The repository contains the Next.js foundation and approved specifications. Appl
 - Tailwind CSS
 - Zod
 - Vercel AI SDK
-- Groq or a verified alternative for LLM generation
-- Qdrant Cloud for vector retrieval
+- Groq for LLM generation (server-side, free tier; no card required for API access)
+- Weaviate Cloud Free for vector storage and retrieval (with Weaviate Embeddings for vectorization when configured)
 - Vitest for unit and integration tests
 - Vercel for public deployment
 - pnpm as the package manager
+
+## Infrastructure decision (Groq + Weaviate)
+
+This project uses **Groq + Weaviate Cloud Free** to satisfy the zero-budget / no-payment-method constraint:
+
+- **Groq** provides LLM inference for assistant responses (server-side `GROQ_API_KEY`).
+- **Weaviate Cloud Free** provides the vector database for RAG. Weaviate Embeddings can generate vectors inside Weaviate Cloud (no separate embedding API key required when using Weaviate-managed embeddings), subject to free-tier limits.
+- OpenAI/Qdrant were removed from the active architecture to avoid paid/billing-required dependencies.
+- Free tiers have quotas/limits and may change; verify current limits before deployment/demo.
 
 ## Local development
 
@@ -30,7 +39,7 @@ corepack pnpm dev
 
 Open `http://localhost:3000`.
 
-Before implementation is complete, provider credentials and the ingestion workflow are not yet available. Do not place secrets in source or use `NEXT_PUBLIC_` environment variables for them.
+Copy `.env.example` to `.env` and provide server-side credentials before running provider-backed features. Never place secrets in source or use `NEXT_PUBLIC_` environment variables for them.
 
 ## Repository navigation
 
@@ -41,6 +50,10 @@ Before implementation is complete, provider credentials and the ingestion workfl
 
 See [the project specifications](./specs/001-project-foundation.md) and [the architecture](./docs/architecture.md) for the implementation baseline.
 
-## Scope boundary
+## Demo and mock-data boundary
 
-This demo does not represent an official Air India service. It will not provide live flight inventory, real fares, ticket purchase, payment, cancellation, or reservation operations. Mock flight results must be labeled as sample data.
+- This project is an unofficial demo inspired by Air India for a technical exercise. It is not affiliated with, endorsed by, or representative of Air India.
+- The assistant must not claim to be an official Air India service or employee.
+- Flight search uses a deterministic mock dataset only. Results are sample/demo data and must not be presented as real-time availability, real fares, or purchasable inventory.
+- The product does not support booking, payment, ticket purchase, cancellation, reservation changes, or access to live airline reservation systems.
+- Policy answers must be grounded in approved sources; missing evidence must be reported clearly instead of guessed.

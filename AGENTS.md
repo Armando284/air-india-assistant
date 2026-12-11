@@ -49,12 +49,15 @@ The initial technology choices are:
 | Validation | Zod |
 | AI integration | Vercel AI SDK |
 | LLM provider | Groq |
-| Vector database | Qdrant Cloud |
+| Vector database | Weaviate Cloud Free |
+| Embeddings/vectorization | Weaviate Embeddings (integrated, when configured) |
 | Testing | Vitest |
 | Deployment | Vercel |
 | Version control | Git / GitHub |
 | Task management | GitHub Issues |
 | Development assistance | OpenCode |
+
+The project must remain zero-budget and must not require a credit card/payment method for required services.
 
 These choices should remain stable unless a concrete technical limitation justifies a change.
 
@@ -207,6 +210,10 @@ For every task:
 
 Do not begin another implementation task before the current task has been verified and committed.
 
+After each atomic task is completed and verified, create its atomic Git commit before moving on.
+
+When an Issue is finished (all required tasks/acceptance criteria complete), push the branch to `origin` and create a PR targeting `main`, then merge it after required checks pass. After merge, update the GitHub Issue state (close/comment with evidence) so the tracker reflects reality.
+
 If a task reveals an unrelated problem, create a separate GitHub Issue instead of expanding the current task.
 
 ### 4.4 Atomic Git Commits
@@ -223,6 +230,7 @@ Rules:
 - Do not commit failing or knowingly incomplete implementations.
 - Inspect `git status` and `git diff` before committing.
 - Include relevant tests and documentation in the same commit when they belong to the task.
+- After finishing an Issue, push commits to `origin`, create a PR to `main`, merge it, and update the Issue state.
 
 Use Conventional Commits:
 
@@ -463,13 +471,13 @@ RAG must prioritize relevance, traceability and grounded responses.
 
 ### Vector Database
 
-Qdrant is the selected initial vector database.
+Weaviate Cloud is the selected initial vector database.
 
-- Keep Qdrant integration isolated behind an application-level interface.
-- Never expose Qdrant credentials to the browser.
-- Validate payload structures.
-- Use consistent collection configuration.
-- Handle unavailable clusters and connection errors.
+- Keep Weaviate integration isolated behind an application-level interface.
+- Never expose Weaviate credentials to the browser.
+- Validate collection/schema and payload structures.
+- Use consistent collection configuration and vectorizer settings (or explicit vectors) across ingestion and retrieval.
+- Handle unavailable clusters, auth errors, and connection errors.
 - Keep infrastructure-specific code outside domain logic.
 
 ---
@@ -687,7 +695,7 @@ The project must be deployable using free-tier services wherever possible.
 Initial deployment targets:
 
 - Vercel for the Next.js application.
-- Qdrant Cloud Free for vector storage.
+- Weaviate Cloud Free for vector storage (and Weaviate Embeddings for vectorization when configured/available).
 - Groq for LLM inference, subject to free-tier availability.
 
 Requirements:
@@ -797,3 +805,21 @@ These rules take precedence over convenience or implementation speed.
 13. Never exceed the technical exercise scope without explicit approval.
 
 **The objective is not to produce the largest implementation in the shortest time. It is to deliver the smallest complete, reliable and technically defensible solution that satisfies the requirements.**
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -22,39 +22,39 @@ This is the decision log for the exercise. Update entries when implementation ch
 ## TD-002 — Vercel AI SDK for model integration
 
 - **Status:** Investigation required
-- **Decision evidence needed:** Confirm the installed `ai`, `@ai-sdk/react`, `@ai-sdk/groq`, and `@ai-sdk/openai` package versions expose one compatible provider/model API before implementation.
+- **Decision evidence needed:** Confirm the installed `ai`, `@ai-sdk/react`, and `@ai-sdk/groq` package versions expose one compatible provider/model API before implementation.
 - **Decision:** Use the Vercel AI SDK behind a small application-level adapter.
 - **Context:** The app needs model responses, tool orchestration, and potentially streaming.
 - **Alternatives:** Provider SDK directly; another orchestration framework.
 - **Rationale:** Provides a consistent interface while keeping the application relatively small.
 - **Consequences:** SDK API versions and provider compatibility must be checked against installed documentation. Do not couple domain logic to SDK-specific message types.
 
-## TD-003 — Groq as initial LLM provider
+## TD-003 — Groq as LLM provider
 
-- **Status:** Investigation required
-- **Decision:** Start with Groq if the available model and free-tier limits are sufficient at implementation time.
-- **Context:** The exercise explicitly lists Groq and notes free provider options.
+- **Status:** Proposed (model verification required at implementation time)
+- **Decision:** Use Groq for server-side LLM inference via Vercel AI SDK provider adapter.
+- **Context:** The project must be zero-budget and must not require a credit card/payment method. Groq offers API access usable without adding paid dependencies in this project.
 - **Alternatives:** OpenAI, Anthropic, Google, local model.
-- **Rationale:** Low-cost path for a time-boxed exercise.
-- **Consequences:** Free-tier quotas and model availability can change. Keep provider configuration isolated and document the exact model used. Never assume unlimited free access.
+- **Rationale:** Satisfies no-budget/no-card constraint while fitting the existing Vercel AI SDK architecture.
+- **Consequences:** Free-tier quotas/rate limits and model availability can change. Keep provider configuration isolated, select a currently supported Groq model at implementation time, and document exact model/limits. Never assume unlimited free access.
 
-## TD-004 — Qdrant for vector retrieval
+## TD-004 — Weaviate Cloud Free for vector retrieval
 
-- **Status:** Proposed
-- **Decision:** Use Qdrant Cloud for the knowledge index.
-- **Context:** Expected requirement includes RAG; the developer has prior Qdrant experience.
-- **Alternatives:** pgvector, Chroma, in-memory vector search.
-- **Rationale:** Dedicated vector database with a straightforward API and prior operational familiarity.
-- **Consequences:** Adds a network dependency and external service credentials. The collection's vector size and distance metric must match the selected embedding model.
+- **Status:** Proposed (free-tier/feature verification required at implementation time)
+- **Decision:** Use Weaviate Cloud Free for the knowledge index.
+- **Context:** The project must be zero-budget and must not require a credit card/payment method. The previous Qdrant plan is replaced to align with this constraint and simplify vectorization.
+- **Alternatives:** Qdrant Cloud, pgvector, Chroma, in-memory vector search.
+- **Rationale:** Managed vector DB with a documented free tier and built-in Weaviate Embeddings option (no separate embedding provider key when using integrated vectorization). Keeps RAG deployable without paid infrastructure.
+- **Consequences:** Adds a network dependency and external service credentials. Free tier has limits/quotas (verify current values before demo). Collection vectorizer/vector config must match ingestion and query. Keep Weaviate-specific code behind an adapter.
 
-## TD-005 — Embedding model is provider-agnostic until verified
+## TD-005 — Weaviate Embeddings (integrated) as default vectorization path
 
-- **Status:** Open
-- **Decision:** Define an embedding adapter and select a concrete model only after checking current access, quota, dimensions, and deployment compatibility.
-- **Context:** Embedding choice affects both ingestion and query retrieval; free-tier limits and availability may change.
-- **Alternatives:** Provider-hosted embeddings, local embedding model.
-- **Rationale:** Avoid locking the project to an unavailable or unexpectedly paid API.
-- **Consequences:** Ingestion and retrieval must use the same model/version. Replacing the model requires re-embedding the corpus and likely recreating the collection.
+- **Status:** Proposed (model/dimensions verification required at implementation time)
+- **Decision:** Prefer Weaviate Embeddings (Weaviate-managed text2vec-weaviate) for ingestion and query vectorization when the selected model is verified available on the project's Weaviate Cloud Free setup.
+- **Context:** The project cannot pay for external embedding APIs. Weaviate docs state Weaviate Embeddings is available for Weaviate Cloud users and can be tried for free on a free database; requests are authenticated through the Weaviate cluster connection.
+- **Alternatives:** External embedding provider API, local embedding model, bring-your-own vectors.
+- **Rationale:** Minimizes secrets/configuration and avoids a separate embedding bill/API key while keeping ingestion/retrieval configuration consistent.
+- **Consequences:** Must verify the exact model name, vector dimensions, rate limits, and regional availability at implementation time. Ingestion and retrieval must use the same vectorizer/model/config. If integrated embeddings are unavailable in practice, fall back to a no-cost local/offline embedding strategy (documented before implementation) rather than a paid API.
 
 ## TD-011 — Chat routing uses explicit orchestration before agent frameworks
 
@@ -137,9 +137,9 @@ Replace **Proposed** with **Accepted** once the choice is implemented and verifi
 |---|---|---|---|
 | TD-001 | TBD | Proposed | `package.json`, app structure |
 | TD-002 | TBD | Proposed | Chat API implementation |
-| TD-003 | TBD | Proposed | Provider/model configuration |
-| TD-004 | TBD | Proposed | Qdrant collection configuration |
-| TD-005 | TBD | Open | Embedding adapter and ingestion |
+| TD-003 | Groq via @ai-sdk/groq (model TBD) | Proposed | Provider/model configuration |
+| TD-004 | Weaviate Cloud Free (collection TBD) | Proposed | Weaviate collection/vectorizer configuration |
+| TD-005 | Weaviate Embeddings text2vec-weaviate (model TBD) | Proposed | Vectorizer config and ingestion/retrieval parity |
 | TD-006 | TBD | Proposed | Flight fixtures and tests |
 | TD-007 | TBD | Proposed | Conversation state implementation |
 | TD-008 | TBD | Proposed | Orchestrator implementation |

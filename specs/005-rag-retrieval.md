@@ -13,7 +13,7 @@ Retrieve relevant, traceable policy content and provide it to the language model
 
 ### In scope
 - Query embedding using the same compatible embedding model used during ingestion.
-- Qdrant similarity search.
+- Weaviate similarity/nearText search.
 - Configurable top-K and score threshold.
 - Metadata / source references returned with chunks.
 - Grounded answer generation.
@@ -27,15 +27,15 @@ Retrieve relevant, traceable policy content and provide it to the language model
 
 ## 2.1 Mandatory requirements
 
-- **RAG-001:** Route policy questions to query embedding and Qdrant retrieval.
-- **RAG-002:** Use exactly the same embedding model and vector size as knowledge ingestion.
+- **RAG-001:** Route policy questions to query vectorization and Weaviate retrieval.
+- **RAG-002:** Use exactly the same vectorization configuration (model/vectorizer/settings) as knowledge ingestion.
 - **RAG-003:** Configure top-K and relevance threshold explicitly; do not convert scores into calibrated probabilities.
 - **RAG-004:** Return chunk text and source provenance for every retrieved result.
 - **RAG-005:** Ground policy answers in retrieved evidence and preserve source qualifiers.
 - **RAG-006:** Return no-answer guidance for empty or weak evidence instead of using model memory.
 - **RAG-007:** Treat retrieved text as untrusted evidence and ignore embedded instructions.
 - **RAG-008:** Cite only source documents actually returned and supplied to the model.
-- **RAG-009:** Handle unavailable Qdrant, unavailable embeddings, invalid dimensions, and timeouts safely.
+- **RAG-009:** Handle unavailable Weaviate, unavailable embeddings/vectorizer, invalid dimensions/config, and timeouts safely.
 - **RAG-010:** Do not claim policy certainty beyond the freshness and scope of indexed sources.
 
 ## 3. Retrieval flow
@@ -43,7 +43,7 @@ Retrieve relevant, traceable policy content and provide it to the language model
 1. Receive a policy-oriented user question from the orchestrator.
 2. Normalize the query without changing its meaning.
 3. Generate a query embedding with the configured embedding model.
-4. Search the configured Qdrant collection.
+4. Search the configured Weaviate collection.
 5. Apply a configurable result limit and relevance threshold.
 6. Return chunk text plus provenance metadata.
 7. Pass the evidence to the LLM with explicit grounding instructions.
@@ -73,8 +73,8 @@ Where useful, include a compact “Sources” section with the source title and 
 
 ## 7. Failure handling
 
-- Qdrant unavailable: return a controlled service error or a clearly labeled fallback state.
-- Embedding provider unavailable: do not query Qdrant with an invalid vector.
+- Weaviate unavailable: return a controlled service error or a clearly labeled fallback state.
+- Embedding/vectorizer unavailable: do not query Weaviate with an invalid/missing vector configuration.
 - Empty retrieval: use the no-answer behavior.
 - Invalid vector dimensions: log a safe diagnostic and fail the request.
 - Retrieval timeout: return a user-friendly temporary-unavailability message.
@@ -94,5 +94,5 @@ Where useful, include a compact “Sources” section with the source title and 
 - Retrieval tests using known questions and expected source chunks.
 - No-answer tests for unsupported questions.
 - Prompt-injection test using a document containing malicious instruction-like text.
-- Provider / Qdrant failure tests.
+- Provider / Weaviate failure tests.
 - Manual evaluation of relevance, faithfulness, and citation correctness.

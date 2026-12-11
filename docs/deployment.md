@@ -6,13 +6,13 @@ The initial deployment target is Vercel. The public deployment must use server-s
 
 ## Environment
 
-Maintain `.env.example` with placeholder names only. Required names will be finalized after provider and embedding investigations. Secret variables must never use a `NEXT_PUBLIC_` prefix.
+Maintain `.env.example` with placeholder names only. Current required server-side variables: `GROQ_API_KEY`, `WEAVIATE_URL`, `WEAVIATE_API_KEY`, `WEAVIATE_COLLECTION`. Add variables only when technically required and verified. Secret variables must never use a `NEXT_PUBLIC_` prefix.
 
 ## Pre-deployment checks
 
-- Document the exact LLM model and embedding model/version.
-- Confirm Groq or the selected LLM provider's current free-tier behavior.
-- Confirm embedding dimensions and Qdrant collection vector size.
+- Document the exact Groq model and Weaviate vectorizer/model configuration.
+- Confirm Groq and Weaviate Cloud Free current free-tier limits (no card/payment method required for required services).
+- Confirm vector dimensions/vectorizer settings and Weaviate collection configuration match ingestion and query.
 - Run ingestion before evaluating the deployed RAG workflow.
 - Verify the production build and server route behavior.
 - Test streaming if enabled and provide a non-streaming fallback.
@@ -26,4 +26,4 @@ Open the deployed URL and verify:
 - A policy question returns retrieved sources or honest no-answer guidance.
 - A fixture flight search returns clearly labeled mock results.
 - A follow-up resolves a structured result or asks for clarification.
-- Provider/Qdrant failure states remain safe and understandable.
+- Provider/Weaviate failure states remain safe and understandable.

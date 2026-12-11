@@ -1,21 +1,21 @@
 # Open Questions
 
-## OQ-001 — Concrete LLM and SDK versions
+## OQ-001 — Concrete Groq model and SDK compatibility
 
-- **Question:** Which installed Groq model/API combination is compatible with the installed Vercel AI SDK versions?
-- **Why it matters:** Tool calling, streaming, and response parsing differ across provider adapter versions.
-- **Alternatives:** Groq adapter, OpenAI adapter, another verified free provider.
-- **Evaluation criteria:** Package compatibility, free-tier availability, deterministic tests, and streaming support.
+- **Question:** Which installed Groq model/API combination is compatible with the installed Vercel AI SDK versions and available on Groq's free tier?
+- **Why it matters:** Tool calling, streaming, and response parsing differ across provider adapter versions; model availability/limits can change.
+- **Alternatives:** Different Groq models supported by `@ai-sdk/groq`; only if Groq is unavailable, another verified no-card/no-cost provider.
+- **Evaluation criteria:** Package compatibility, free-tier availability, rate limits, deterministic tests, and streaming support.
 - **Deliverable:** Accepted decision with exact model, package versions, configuration, and a compatibility test.
 - **Blocked work:** LLM provider integration, streaming, and orchestration integration.
 
-## OQ-002 — Concrete embedding provider/model
+## OQ-002 — Concrete Weaviate embedding/vectorizer configuration
 
-- **Question:** Which embedding model provides a stable supported free or low-cost path and which vector dimension does it produce?
-- **Why it matters:** Ingestion and retrieval must use the same model and collection dimension.
-- **Alternatives:** Groq-compatible embeddings if available, OpenAI embeddings, another provider, or local embeddings.
-- **Evaluation criteria:** Model availability, vector size, quota/cost, latency, deployment compatibility, and test result quality.
-- **Deliverable:** TD-005 update, `.env.example`, collection configuration, and ingestion/retrieval implementation.
+- **Question:** Which Weaviate Embeddings model/configuration (text2vec-weaviate) is available on Weaviate Cloud Free for this project, and what vector dimensions/settings does it produce?
+- **Why it matters:** Ingestion and retrieval must use the same vectorizer/model and compatible collection configuration.
+- **Alternatives:** `Snowflake/snowflake-arctic-embed-l-v2.0`, `Snowflake/snowflake-arctic-embed-m-v1.5` (text2vec-weaviate), or a no-cost local/offline embedding fallback only if integrated embeddings are unavailable.
+- **Evaluation criteria:** No-card free-tier availability, vector dimensions, rate limits, latency, deployment compatibility, and retrieval quality.
+- **Deliverable:** TD-005 update, `.env.example` (if config vars needed), collection configuration, and ingestion/retrieval implementation.
 - **Blocked work:** Collection creation, ingestion, and semantic retrieval.
 
 ## OQ-003 — Relative-date timezone
