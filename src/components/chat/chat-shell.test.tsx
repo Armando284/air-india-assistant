@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChatShell } from "./chat-shell";
 
@@ -8,6 +8,10 @@ describe("ChatShell", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+  });
+
+  beforeEach(() => {
+    cleanup();
   });
 
   it("shows welcome state and suggested prompts", () => {
@@ -186,4 +190,45 @@ describe("ChatShell", () => {
     expect(secondCallArg?.content).toBe("Second question");
     expect(screen.queryByText("First question")).toBeNull();
     expect(screen.getByText("Second answer")).toBeTruthy();
+  });
+
+  it("all controls have accessible names and visible focus indicators", () => {
+    render(<ChatShell sendMessage={async () => ({ ok: false, kind: "provider_unavailable" })} />);
+
+    // Composer has accessible label
+    screen.getByLabelText("Message");
+
+    // Send control has accessible name
+    screen.getAllByRole("button", { name: "Send message" });
+
+    // New-chat control has accessible name
+    screen.getAllByRole("button", { name: "Start new conversation" });
+
+    // Suggested prompts have accessible names (visible text)
+    expect(screen.getAllByRole("button", { name: "What is the cabin baggage allowance?" })).toHaveLength(1);
+
+    // All buttons have focus-visible outline classes
+    const buttons = screen.getAllByRole("button");
+    buttons.forEach((button) => {
+      expect(button.className).toContain("focus-visible:outline");
+      expect(button.className).toContain("focus-visible:outline-2");
+    });
+  });
+
+  it("respects reduced-motion preference by removing hover transitions", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+
+    render(<ChatShell sendMessage={async () => ({ ok: false, kind: "provider_unavailable" })} />);
+
+    const suggestion = screen.getAllByRole("button", {
+      name: "What is the cabin baggage allowance?",
+    })[0];
+    expect(suggestion.className).toContain("reduce-motion:hover:bg-transparent");
+
+    const newChat = screen.getAllByRole("button", { name: "Start new conversation" })[0];
+    expect(newChat.className).toContain("reduce-motion:hover:bg-transparent");
   });
