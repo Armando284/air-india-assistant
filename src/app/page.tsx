@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { IntegrationStatusPanel } from "@/components/integration-status";
+import { MockFlightResultsPreview } from "@/components/mock-flight-results-preview";
 
 function LoadingPanel() {
   return (
@@ -15,10 +16,11 @@ function LoadingPanel() {
 export default function Home() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-white px-6 py-16 font-sans dark:bg-black">
-      <main className="flex w-full justify-center">
+      <main className="flex w-full max-w-5xl flex-col items-center gap-6">
         <Suspense fallback={<LoadingPanel />}>
           <IntegrationStatusPanel />
         </Suspense>
+        <MockFlightResultsPreview />
       </main>
     </div>
   );
