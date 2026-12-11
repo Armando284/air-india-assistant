@@ -4,6 +4,19 @@
 
 The initial deployment target is Vercel. The public deployment must use server-side environment variables and must not depend on a developer's local machine.
 
+## Vercel baseline
+
+- `vercel.json` pins the framework and commands:
+  - Install: `corepack pnpm install --frozen-lockfile`
+  - Build: `corepack pnpm build`
+- No `outputDirectory` override is required for Next.js.
+- Required server-side environment variables (configure in Vercel Project Settings, never as `NEXT_PUBLIC_`):
+  - `GROQ_API_KEY`
+  - `WEAVIATE_URL`
+  - `WEAVIATE_API_KEY`
+  - `WEAVIATE_COLLECTION`
+- Optional: `GROQ_HEALTHCHECK_MODEL` (server-side only) for the `/` status panel and `/api/health`.
+
 ## Environment
 
 Maintain `.env.example` with placeholder names only. Current required server-side variables: `GROQ_API_KEY`, `WEAVIATE_URL`, `WEAVIATE_API_KEY`, `WEAVIATE_COLLECTION`. Add variables only when technically required and verified. Secret variables must never use a `NEXT_PUBLIC_` prefix.
@@ -27,3 +40,4 @@ Open the deployed URL and verify:
 - A fixture flight search returns clearly labeled mock results.
 - A follow-up resolves a structured result or asks for clarification.
 - Provider/Weaviate failure states remain safe and understandable.
+- `/api/health` reports integration status without exposing secrets.
