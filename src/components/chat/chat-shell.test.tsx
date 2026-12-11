@@ -148,3 +148,42 @@ describe("ChatShell", () => {
     expect(screen.getByText("Recovered after error")).toBeTruthy();
   });
 });
+
+  it("requires confirmation before clearing and clears transcript/context state", async () => {
+    const sendMessage = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, content: "First answer" })
+      .mockResolvedValueOnce({ ok: true, content: "Second answer" });
+
+    render(<ChatShell sendMessage={sendMessage} />);
+    const textarea = screen.getByLabelText("Message") as HTMLTextAreaElement;
+
+    fireEvent.change(textarea, { target: { value: "First question" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByText("First question")).toBeTruthy();
+    expect(screen.getByText("First answer")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Start new conversation" }));
+    expect(screen.getByText(/clear this conversation/i)).toBeTruthy();
+    expect(screen.getByText("First question")).toBeTruthy(); // not cleared yet
+
+    fireEvent.click(screen.getByRole("button", { name: "Confirm clear conversation" }));
+    expect(screen.queryByText("First question")).toBeNull();
+    expect(screen.queryByText("First answer")).toBeNull();
+    expect(screen.getByText("How can I help you today?")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Second question" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(sendMessage).toHaveBeenCalledTimes(2);
+    const secondCallArg = sendMessage.mock.calls[1]?.[0] as { content: string } | undefined;
+    expect(secondCallArg?.content).toBe("Second question");
+    expect(screen.queryByText("First question")).toBeNull();
+    expect(screen.getByText("Second answer")).toBeTruthy();
+  });

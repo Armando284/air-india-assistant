@@ -81,11 +81,13 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
   const [uiState, setUiState] = useState<UiState>("empty");
   const [error, setError] = useState<string | null>(null);
   const [pendingMessage, setPendingMessage] = useState<ChatMessage | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const requestControllerRef = useRef<AbortController | null>(null);
 
   const isSubmitting = uiState === "submitting" || uiState === "streaming";
   const canRetry = (uiState === "error" || uiState === "provider_unavailable") && pendingMessage !== null;
+  const hasConversation = messages.length > 0 || input.trim().length > 0 || pendingMessage !== null;
 
   async function requestAssistantResponse(userMessage: ChatMessage) {
     requestControllerRef.current?.abort();
@@ -140,6 +142,7 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
 
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
+    setConfirmClear(false);
     void requestAssistantResponse(userMessage);
   }
 
@@ -165,14 +168,58 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
     void requestAssistantResponse(pendingMessage);
   }
 
+  function onClearConversation() {
+    if (isSubmitting) return;
+    if (!confirmClear) {
+      setConfirmClear(true);
+      return;
+    }
+    requestControllerRef.current?.abort();
+    requestControllerRef.current = null;
+    setMessages([]);
+    setInput("");
+    setError(null);
+    setPendingMessage(null);
+    setConfirmClear(false);
+    setUiState("empty");
+    composerRef.current?.focus();
+  }
+
   return (
     <section className="flex w-full max-w-3xl flex-col rounded-3xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/40">
-      <div className="border-b border-zinc-200 px-6 py-5 dark:border-zinc-800">
-        <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Air India Assistant (Demo)</p>
-        <h2 className="mt-1 text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-          How can I help you today?
-        </h2>
+      <div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-800">
+        <div>
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Air India Assistant (Demo)</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+            How can I help you today?
+          </h2>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {confirmClear ? (
+            <button
+              type="button"
+              onClick={() => setConfirmClear(false)}
+              className="inline-flex h-9 items-center justify-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+            >
+              Cancel
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={onClearConversation}
+            disabled={isSubmitting || (!hasConversation && !confirmClear)}
+            className="inline-flex h-9 items-center justify-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+            aria-label={confirmClear ? "Confirm clear conversation" : "Start new conversation"}
+          >
+            {confirmClear ? "Confirm clear" : "New chat"}
+          </button>
+        </div>
       </div>
+      {confirmClear ? (
+        <p className="border-b border-zinc-200 bg-zinc-100/80 px-6 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400" role="status">
+          Clear this conversation? This removes the current transcript from this screen.
+        </p>
+      ) : null}
 
       <div className="min-h-[320px] px-6 py-5">
         {messages.length === 0 ? (
