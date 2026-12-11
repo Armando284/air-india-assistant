@@ -11,6 +11,10 @@ vi.mock("@ai-sdk/groq", () => ({
   groq: (model: string) => ({ provider: "groq", model }),
 }));
 
+vi.mock("next/server", () => ({
+  connection: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("weaviate-client", () => ({
   default: {
     connectToWeaviateCloud: (...args: unknown[]) => connectToWeaviateCloudMock(...args),
