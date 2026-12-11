@@ -10,7 +10,27 @@ const SUGGESTED_PROMPTS = [
   "What documents do I need for international travel?",
 ] as const;
 
-type UiState = "empty" | "ready" | "submitting" | "streaming" | "complete" | "error";
+type UiState =
+  | "empty"
+  | "ready"
+  | "submitting"
+  | "streaming"
+  | "complete"
+  | "error"
+  | "provider_unavailable";
+
+type SendResult =
+  | { ok: true; content: string }
+  | { ok: false; kind: "provider_unavailable" | "error" };
+
+export type ChatSendMessage = (
+  message: ChatMessage,
+  signal: AbortSignal,
+) => Promise<SendResult>;
+
+type ChatShellProps = {
+  sendMessage?: ChatSendMessage;
+};
 
 function createId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -18,6 +38,21 @@ function createId(): string {
   }
   return `msg-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
+
+const defaultSendMessage: ChatSendMessage = async (_message, signal) => {
+  await new Promise<void>((resolve, reject) => {
+    const timeout = window.setTimeout(resolve, 300);
+    signal.addEventListener(
+      "abort",
+      () => {
+        window.clearTimeout(timeout);
+        reject(new DOMException("Aborted", "AbortError"));
+      },
+      { once: true },
+    );
+  });
+  return { ok: false, kind: "provider_unavailable" };
+};
 
 function MessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
@@ -40,14 +75,57 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   );
 }
 
-export function ChatShell() {
+export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [uiState, setUiState] = useState<UiState>("empty");
   const [error, setError] = useState<string | null>(null);
+  const [pendingMessage, setPendingMessage] = useState<ChatMessage | null>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const requestControllerRef = useRef<AbortController | null>(null);
 
   const isSubmitting = uiState === "submitting" || uiState === "streaming";
+  const canRetry = (uiState === "error" || uiState === "provider_unavailable") && pendingMessage !== null;
+
+  async function requestAssistantResponse(userMessage: ChatMessage) {
+    requestControllerRef.current?.abort();
+    const controller = new AbortController();
+    requestControllerRef.current = controller;
+    setPendingMessage(userMessage);
+    setError(null);
+    setUiState("submitting");
+
+    try {
+      const result = await sendMessage(userMessage, controller.signal);
+      if (controller.signal.aborted) return;
+
+      if (result.ok) {
+        const assistantMessage: ChatMessage = {
+          id: createId(),
+          role: "assistant",
+          content: result.content,
+          createdAt: new Date().toISOString(),
+        };
+        setMessages((prev) => [...prev, assistantMessage]);
+        setPendingMessage(null);
+        setUiState("complete");
+        return;
+      }
+
+      if (result.kind === "provider_unavailable") {
+        setUiState("provider_unavailable");
+        setError("The assistant is temporarily unavailable right now. Please try again in a moment.");
+        return;
+      }
+
+      setUiState("error");
+      setError("Something went wrong while sending your message. Please try again.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      setUiState("error");
+      setError("Something went wrong while sending your message. Please try again.");
+    }
+  }
 
   function submitMessage(raw: string) {
     const content = raw.trim();
@@ -62,21 +140,7 @@ export function ChatShell() {
 
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
-    setError(null);
-    setUiState("submitting");
-
-    // Temporary local fallback until chat API/orchestrator is implemented (issues #13/#19).
-    window.setTimeout(() => {
-      const assistantMessage: ChatMessage = {
-        id: createId(),
-        role: "assistant",
-        content:
-          "The chat service is not connected yet. This demo UI confirms message flow and safe rendering; policy/flight answers will be enabled in upcoming issues.",
-        createdAt: new Date().toISOString(),
-      };
-      setMessages((prev) => [...prev, assistantMessage]);
-      setUiState("complete");
-    }, 300);
+    void requestAssistantResponse(userMessage);
   }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -94,6 +158,11 @@ export function ChatShell() {
     setInput(prompt);
     setUiState((prev) => (prev === "empty" ? "ready" : prev));
     composerRef.current?.focus();
+  }
+
+  function onRetry() {
+    if (!pendingMessage || isSubmitting) return;
+    void requestAssistantResponse(pendingMessage);
   }
 
   return (
@@ -134,13 +203,23 @@ export function ChatShell() {
 
         {isSubmitting ? (
           <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400" role="status" aria-live="polite">
-            Assistant is preparing a response...
+            {uiState === "streaming" ? "Assistant is responding..." : "Assistant is preparing a response..."}
           </p>
         ) : null}
-        {uiState === "error" && error ? (
-          <p className="mt-4 text-sm text-rose-700 dark:text-rose-300" role="alert">
-            {error}
-          </p>
+
+        {(uiState === "error" || uiState === "provider_unavailable") && error ? (
+          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100" role="alert">
+            <p>{error}</p>
+            {canRetry ? (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="mt-3 inline-flex items-center rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-transparent dark:text-amber-100 dark:hover:bg-amber-900/30"
+              >
+                Retry
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
