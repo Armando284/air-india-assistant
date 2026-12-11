@@ -39,6 +39,7 @@ const validEnv = {
 describe("getHealthSnapshot", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    delete process.env.GROQ_HEALTHCHECK_MODEL;
     process.env.GROQ_API_KEY = validEnv.GROQ_API_KEY;
     process.env.WEAVIATE_URL = validEnv.WEAVIATE_URL;
     process.env.WEAVIATE_API_KEY = validEnv.WEAVIATE_API_KEY;
@@ -60,6 +61,25 @@ describe("getHealthSnapshot", () => {
     expect(snapshot.checks.groq.ok).toBe(true);
     expect(snapshot.checks.weaviate.ok).toBe(true);
     expect(close).toHaveBeenCalled();
+  });
+
+  it("uses the selected Groq model for the SDK compatibility check", async () => {
+    generateTextMock.mockResolvedValue({ text: "ok" });
+    const close = vi.fn().mockResolvedValue(undefined);
+    connectToWeaviateCloudMock.mockResolvedValue({
+      isReady: vi.fn().mockResolvedValue(true),
+      getMeta: vi.fn().mockResolvedValue({ version: "1.0.0" }),
+      close,
+    });
+
+    await getHealthSnapshot({ includeWeaviate: true });
+
+    expect(generateTextMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: { provider: "groq", model: "openai/gpt-oss-20b" },
+        prompt: "Reply with: ok",
+      }),
+    );
   });
 
   it("returns degraded when Weaviate is not ready", async () => {

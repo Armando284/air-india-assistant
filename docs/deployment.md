@@ -16,6 +16,7 @@ The initial deployment target is Vercel. The public deployment must use server-s
   - `WEAVIATE_API_KEY`
   - `WEAVIATE_COLLECTION`
 - Optional: `GROQ_HEALTHCHECK_MODEL` (server-side only) for the `/` status panel and `/api/health`.
+- Groq compatibility is verified for `openai/gpt-oss-20b` with `ai@7.1.2` and `@ai-sdk/groq@4.0.92`.
 
 ## Environment
 
@@ -25,6 +26,7 @@ Maintain `.env.example` with placeholder names only. Current required server-sid
 
 - Document the exact Groq model and Weaviate vectorizer/model configuration.
 - Confirm Groq and Weaviate Cloud Free current free-tier limits (no card/payment method required for required services).
+- For Groq, the account observed during verification returned `1000` request and `8000` token limits in rate-limit headers. View the provider's current limits page for the live account because limits can change.
 - Confirm vector dimensions/vectorizer settings and Weaviate collection configuration match ingestion and query.
 - Run ingestion before evaluating the deployed RAG workflow.
 - Verify the production build and server route behavior.

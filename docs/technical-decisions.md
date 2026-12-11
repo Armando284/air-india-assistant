@@ -21,8 +21,8 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-002 — Vercel AI SDK for model integration
 
-- **Status:** Investigation required
-- **Decision evidence needed:** Confirm the installed `ai`, `@ai-sdk/react`, and `@ai-sdk/groq` package versions expose one compatible provider/model API before implementation.
+- **Status:** Accepted
+- **Decision evidence:** Verified on 2026-12-11 with `ai@7.1.2`, `@ai-sdk/groq@4.0.92`, and Node.js 22.22.0. A live `generateText` call using `groq("openai/gpt-oss-20b")` completed successfully with finish reason `stop`.
 - **Decision:** Use the Vercel AI SDK behind a small application-level adapter.
 - **Context:** The app needs model responses, tool orchestration, and potentially streaming.
 - **Alternatives:** Provider SDK directly; another orchestration framework.
@@ -31,7 +31,8 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-003 — Groq as LLM provider
 
-- **Status:** Proposed (model verification required at implementation time)
+- **Status:** Accepted
+- **Decision evidence:** The authenticated Groq models endpoint lists `openai/gpt-oss-20b`. A live chat completion returned `stop` with 76 input and 43 output tokens in the SDK test. The account response included 1000 request and 8000 token limits; no card/payment method was used.
 - **Decision:** Use Groq for server-side LLM inference via Vercel AI SDK provider adapter.
 - **Context:** The project must be zero-budget and must not require a credit card/payment method. Groq offers API access usable without adding paid dependencies in this project.
 - **Alternatives:** OpenAI, Anthropic, Google, local model.
@@ -136,8 +137,8 @@ Replace **Proposed** with **Accepted** once the choice is implemented and verifi
 | Decision | Final implementation / version | Status | Evidence |
 |---|---|---|---|
 | TD-001 | TBD | Proposed | `package.json`, app structure |
-| TD-002 | TBD | Proposed | Chat API implementation |
-| TD-003 | Groq via @ai-sdk/groq (model TBD) | Proposed | Provider/model configuration |
+| TD-002 | `ai@7.1.2` + `@ai-sdk/groq@4.0.92` | Accepted | Live `generateText` compatibility test |
+| TD-003 | Groq via `@ai-sdk/groq@4.0.92`, model `openai/gpt-oss-20b` | Accepted | Authenticated models/completion test |
 | TD-004 | Weaviate Cloud Free (collection TBD) | Proposed | Weaviate collection/vectorizer configuration |
 | TD-005 | Weaviate Embeddings text2vec-weaviate (model TBD) | Proposed | Vectorizer config and ingestion/retrieval parity |
 | TD-006 | TBD | Proposed | Flight fixtures and tests |
