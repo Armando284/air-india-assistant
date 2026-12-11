@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 
+import { DemoDisclosure } from "@/components/demo-disclosure";
+import { ChatShell } from "@/components/chat/chat-shell";
 import { IntegrationStatusPanel } from "@/components/integration-status";
 import { MockFlightResultsPreview } from "@/components/mock-flight-results-preview";
 
@@ -17,10 +19,12 @@ export default function Home() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-white px-6 py-16 font-sans dark:bg-black">
       <main className="flex w-full max-w-5xl flex-col items-center gap-6">
+        <DemoDisclosure />
+        <ChatShell />
+        <MockFlightResultsPreview />
         <Suspense fallback={<LoadingPanel />}>
           <IntegrationStatusPanel />
         </Suspense>
-        <MockFlightResultsPreview />
       </main>
     </div>
   );
