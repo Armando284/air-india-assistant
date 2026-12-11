@@ -85,10 +85,9 @@ export function ChatShell() {
   }
 
   function onComposerKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      submitMessage(input);
-    }
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    submitMessage(input);
   }
 
   function onSuggestionSelect(prompt: string) {
@@ -149,7 +148,7 @@ export function ChatShell() {
         <label htmlFor="chat-message" className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
           Message
         </label>
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <textarea
             id="chat-message"
             ref={composerRef}
@@ -158,15 +157,17 @@ export function ChatShell() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onComposerKeyDown}
             rows={3}
+            aria-label="Message"
             placeholder="Ask a question..."
-            className="min-h-[88px] w-full resize-y rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 outline-none ring-0 placeholder:text-zinc-400 focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            className="min-h-[88px] w-full min-w-0 flex-1 resize-y rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-zinc-600"
           />
           <button
             type="submit"
             disabled={isSubmitting || input.trim().length === 0}
-            className="inline-flex h-11 items-center justify-center rounded-full bg-zinc-900 px-5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 sm:self-end"
+            aria-label="Send message"
+            className="inline-flex h-11 w-full shrink-0 items-center justify-center rounded-full bg-zinc-900 px-5 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:focus-visible:outline-zinc-100 sm:w-auto"
           >
-            Send
+            {isSubmitting ? "Sending..." : "Send"}
           </button>
         </div>
         <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-500">Enter to send, Shift+Enter for a new line.</p>
