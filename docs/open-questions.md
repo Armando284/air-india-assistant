@@ -2,6 +2,10 @@
 
 ## OQ-001 — Concrete Groq model and SDK compatibility
 
+- **Status:** Resolved
+- **Resolution:** Use `openai/gpt-oss-20b` with `ai@7.1.2` and `@ai-sdk/groq@4.0.92`.
+- **Verified:** The live provider returned a successful `stop` completion through `generateText`, and the model is listed by the authenticated Groq models endpoint.
+
 - **Question:** Which installed Groq model/API combination is compatible with the installed Vercel AI SDK versions and available on Groq's free tier?
 - **Why it matters:** Tool calling, streaming, and response parsing differ across provider adapter versions; model availability/limits can change.
 - **Alternatives:** Different Groq models supported by `@ai-sdk/groq`; only if Groq is unavailable, another verified no-card/no-cost provider.
