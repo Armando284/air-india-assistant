@@ -16,7 +16,7 @@ Create a repeatable process to collect, normalize, chunk, embed, and index Air I
 - Source metadata and provenance.
 - Deterministic text normalization and chunking.
 - Embedding generation through a documented provider.
-- Upsert into a Qdrant collection.
+- Upsert into a Weaviate collection.
 - Re-runnable ingestion with stable identifiers.
 - Basic ingestion reporting.
 
@@ -33,7 +33,7 @@ Create a repeatable process to collect, normalize, chunk, embed, and index Air I
 - **INGEST-002:** Normalize text deterministically and preserve headings, lists, numbers, units, and qualifiers.
 - **INGEST-003:** Assign stable chunk IDs derived from source identity and content.
 - **INGEST-004:** Store source URL, title, retrieval date, content hash, language, section title, and embedding model metadata.
-- **INGEST-005:** Use one explicitly configured embedding model and vector size for ingestion and retrieval.
+- **INGEST-005:** Use one explicitly configured vectorization strategy (Weaviate Embeddings model/config or explicit vectors) and compatible vector settings for ingestion and retrieval.
 - **INGEST-006:** Fail visibly when credentials, source processing, embeddings, or dimensions are invalid.
 - **INGEST-007:** Upsert idempotently and remove or version stale chunks when source content changes.
 - **INGEST-008:** Report source, chunk, skipped, updated, removed, and error counts.
@@ -67,10 +67,10 @@ Respect applicable website terms and robots directives. Prefer manual download o
 4. **Chunk:** split by semantic sections where possible; avoid separating a rule from its conditions.
 5. **Annotate:** attach source metadata and stable chunk identifiers.
 6. **Embed:** generate vectors using the configured embedding model.
-7. **Upsert:** write points to the configured Qdrant collection.
+7. **Upsert:** write objects/vectors to the configured Weaviate collection.
 8. **Report:** output counts, skipped items, errors, source hashes, and completion status.
 
-The ingestion process must fail visibly if embedding dimensions do not match the Qdrant collection.
+The ingestion process must fail visibly if vector dimensions/configuration do not match the Weaviate collection.
 
 ## 5. Chunk metadata
 
@@ -86,11 +86,11 @@ Each indexed chunk should include:
 - `text`
 - `embedding_model` / version identifier
 
-Do not place secrets or personal data in payload metadata.
+Do not place secrets or personal data in object properties/metadata.
 
 ## 6. Idempotency and updates
 
-- Stable identifiers must prevent duplicate points on repeated ingestion.
+- Stable identifiers must prevent duplicate objects on repeated ingestion.
 - Re-ingesting unchanged content should not create duplicate chunks.
 - Changed source content should replace or version the affected chunks.
 - Removed or obsolete source content should not remain silently retrievable.

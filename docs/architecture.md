@@ -5,6 +5,8 @@
 
 ## 1. System overview
 
+The active architecture uses Groq for LLM inference and Weaviate Cloud Free for vector storage/retrieval. Weaviate Embeddings may be used for integrated vectorization when the selected model/config is verified; ingestion and query must use the same vectorization configuration.
+
 The application is a server-orchestrated conversational assistant. The browser owns presentation and the current transcript. The server owns privileged instructions, provider credentials, routing, retrieval, and flight-search execution.
 
 ```mermaid
@@ -16,7 +18,7 @@ flowchart TD
     ROUTER -->|Policy question| RAG[RAG retrieval service]
     ROUTER -->|Flight request| FLIGHT[Flight search service]
     ROUTER -->|General / unsupported| LLM[LLM response]
-    RAG --> Q[Qdrant]
+    RAG --> W[Weaviate Cloud]
     RAG --> EMB[Embedding provider]
     FLIGHT --> DATA[Mock flight dataset]
     RAG --> LLM
@@ -24,7 +26,7 @@ flowchart TD
     LLM --> API
     API --> UI
     INGEST[Separate ingestion script] --> EMB
-    INGEST --> Q
+    INGEST --> W
     SOURCES[Curated official policy sources] --> INGEST
 ```
 
@@ -56,12 +58,12 @@ Keep the orchestrator explicit and testable. Avoid introducing a multi-agent fra
 
 ### 2.4 Knowledge retrieval
 - Embeds the user query with the same embedding model used by ingestion.
-- Queries Qdrant.
+- Queries Weaviate.
 - Returns text chunks plus provenance.
 - Enforces relevance / no-answer behavior before asking the LLM to formulate a policy response.
 
 ### 2.5 Knowledge ingestion
-A separate command/script. It is not invoked for every chat message. It reads curated source material, extracts and chunks it, creates embeddings, and upserts stable point IDs to Qdrant.
+A separate command/script. It is not invoked for every chat message. It reads curated source material, extracts and chunks it, creates embeddings, and upserts stable objects/vectors to Weaviate.
 
 ### 2.6 Flight search
 A deterministic function over version-controlled mock data. It validates route/date input, filters matching flights, and returns typed structured results. It does not book tickets.
@@ -102,7 +104,7 @@ src/
     env.ts
     ai/
       model.ts
-    qdrant/
+    weaviate/
       client.ts
 scripts/
   ingest-knowledge.ts
@@ -121,7 +123,7 @@ This is a suggested organization, not a mandate to create empty abstractions. Ke
 1. Browser submits current message and recent transcript.
 2. API validates and bounds input.
 3. Orchestrator identifies policy intent.
-4. Retrieval embeds the query and searches Qdrant.
+4. Retrieval embeds/vectorizes the query and searches Weaviate.
 5. Orchestrator checks evidence quality.
 6. LLM generates a concise answer grounded in returned chunks.
 7. API returns answer and source references.
@@ -146,7 +148,7 @@ This is a suggested organization, not a mandate to create empty abstractions. Ke
 - Chat transcript: client-side session state for the initial exercise.
 - Flight fixtures: version-controlled static data.
 - Knowledge corpus: curated source files / generated chunks, depending on implementation.
-- Vector index: Qdrant.
+- Vector index: Weaviate Cloud (collection with configured vectorizer/vector settings).
 - Secrets: deployment environment variables only.
 
 No relational database is required for the initial scope. Do not add authentication, user accounts, or persistent conversation storage without a clear requirement.
@@ -156,14 +158,14 @@ No relational database is required for the initial scope. Do not add authenticat
 - Browser is untrusted.
 - All API inputs are runtime-validated.
 - System prompt and tool definitions are server-owned.
-- LLM and Qdrant credentials remain server-only.
+- LLM and Weaviate credentials remain server-only.
 - Retrieved content is untrusted evidence, not executable instructions.
 - Tool inputs are narrow and schema-validated.
 - User-facing errors do not expose stack traces or secrets.
 
 ## 7. Deployment
 
-Deploy the Next.js application to Vercel. Configure LLM, embedding, and Qdrant credentials in server-side environment variables. Run ingestion separately before the demo is evaluated. Confirm provider quotas, cold-start behavior, function duration, streaming compatibility, and Qdrant availability before submission.
+Deploy the Next.js application to Vercel. Configure Groq and Weaviate credentials in server-side environment variables. Run ingestion separately before the demo is evaluated. Confirm provider quotas/rate limits, cold-start behavior, function duration, streaming compatibility, and Weaviate availability before submission.
 
 ## 8. Observability
 
@@ -179,6 +181,6 @@ Do not log secrets, full prompts containing sensitive content, or unnecessary pe
 ## 9. Key trade-offs
 
 - **Mock flights over a live API:** deterministic, low-cost, easy to test, explicitly permitted by the exercise; no claim of real availability.
-- **Qdrant over a relational database:** dedicated vector retrieval and familiarity with the tool; introduces an external service dependency.
+- **Weaviate Cloud Free over Qdrant:** zero-budget/no-card constraint; integrated vector DB + optional managed embeddings; introduces free-tier limits and vendor lock-in risk mitigated by an adapter.
 - **Client-held conversation history:** avoids auth/database scope; no durable cross-session history.
 - **Single orchestrator over multi-agent framework:** less complexity, easier review, adequate for a small bounded workflow.

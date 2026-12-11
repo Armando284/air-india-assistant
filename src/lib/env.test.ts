@@ -9,12 +9,9 @@ import {
 
 const validEnv = {
   GROQ_API_KEY: "test-groq-key",
-  QDRANT_URL: "https://example.qdrant.io",
-  QDRANT_API_KEY: "test-qdrant-key",
-  QDRANT_COLLECTION: "air_india_knowledge",
-  EMBEDDING_PROVIDER: "openai",
-  EMBEDDING_MODEL: "text-embedding-3-small",
-  EMBEDDING_API_KEY: "test-embedding-key",
+  WEAVIATE_URL: "https://example.weaviate.cloud",
+  WEAVIATE_API_KEY: "test-weaviate-key",
+  WEAVIATE_COLLECTION: "AirIndiaKnowledge",
 };
 
 afterEach(() => {
@@ -39,8 +36,8 @@ describe("parseServerEnv", () => {
 
   it("throws a clear error when a URL variable is invalid", () => {
     expect(() =>
-      parseServerEnv({ ...validEnv, QDRANT_URL: "not-a-url" }),
-    ).toThrowError(/QDRANT_URL/);
+      parseServerEnv({ ...validEnv, WEAVIATE_URL: "not-a-url" }),
+    ).toThrowError(/WEAVIATE_URL/);
   });
 
   it("does not expose or require NEXT_PUBLIC secret variables", () => {
@@ -53,18 +50,18 @@ describe("parseServerEnv", () => {
 
 describe("getServerEnv", () => {
   it("fails fast when required server configuration is missing", () => {
-    const original = process.env.GROQ_API_KEY;
-    delete process.env.GROQ_API_KEY;
+    const original = process.env.WEAVIATE_API_KEY;
+    delete process.env.WEAVIATE_API_KEY;
     resetServerEnvCache();
 
     try {
       expect(() => getServerEnv()).toThrowError(ServerEnvValidationError);
-      expect(() => getServerEnv()).toThrowError(/GROQ_API_KEY/);
+      expect(() => getServerEnv()).toThrowError(/WEAVIATE_API_KEY/);
     } finally {
       if (original === undefined) {
-        delete process.env.GROQ_API_KEY;
+        delete process.env.WEAVIATE_API_KEY;
       } else {
-        process.env.GROQ_API_KEY = original;
+        process.env.WEAVIATE_API_KEY = original;
       }
       resetServerEnvCache();
     }

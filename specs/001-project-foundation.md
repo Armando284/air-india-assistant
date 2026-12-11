@@ -42,7 +42,7 @@ This specification defines shared constraints. Feature-specific behavior belongs
 
 - **FOUNDATION-001:** Build a responsive Next.js App Router chat application in TypeScript.
 - **FOUNDATION-002:** Identify the assistant as a demonstration inspired by Air India, not as an official representative.
-- **FOUNDATION-003:** Keep LLM, embedding, and Qdrant credentials server-only.
+- **FOUNDATION-003:** Keep LLM and Weaviate credentials server-only.
 - **FOUNDATION-004:** Validate external requests and model/tool outputs at runtime.
 - **FOUNDATION-005:** Return explicit loading, success, empty, and safe error states.
 - **FOUNDATION-006:** Maintain a documented mock-data boundary and disclose demo flight information in the UI.
@@ -60,7 +60,8 @@ This specification defines shared constraints. Feature-specific behavior belongs
 | UI | React + Tailwind CSS |
 | LLM integration | Vercel AI SDK with a provider adapter (initial target: Groq) |
 | Validation | Zod |
-| Vector store | Qdrant Cloud |
+| Vector store | Weaviate Cloud Free |
+| Embeddings/vectorization | Weaviate Embeddings (integrated, when configured) |
 | Flight data | Deterministic mock dataset |
 | Tests | Vitest; add focused UI tests where useful |
 | Deployment | Vercel, subject to provider/runtime compatibility |
@@ -87,13 +88,14 @@ The exact model and embedding provider are configuration decisions, not hard-cod
 
 ## 7. Environment configuration
 
-Maintain `.env.example` with names and safe placeholder values only. Expected variables may include:
+Maintain `.env.example` with names and safe placeholder values only. Required variables for the current architecture:
 
 - `GROQ_API_KEY`
-- `QDRANT_URL`
-- `QDRANT_API_KEY`
-- `QDRANT_COLLECTION`
-- Embedding-provider configuration required by the selected implementation.
+- `WEAVIATE_URL`
+- `WEAVIATE_API_KEY`
+- `WEAVIATE_COLLECTION`
+
+Add embedding/vectorizer-specific variables only when technically required by the verified Weaviate integration.
 
 Fail fast with a clear server-side configuration error when a required variable is missing. Never expose secret variables through `NEXT_PUBLIC_` names.
 
@@ -119,5 +121,5 @@ Fail fast with a clear server-side configuration error when a required variable 
 
 - Confirm the selected LLM model and its current free-tier limits.
 - Select an embedding model/provider and document its vector dimensions and operational limits.
-- Confirm whether Qdrant Cloud free-tier availability and region are suitable.
+- Confirm Weaviate Cloud Free availability/limits (no card/payment method), region/latency, and integrated embeddings availability for the selected model.
 - Keep a deterministic fallback/demo mode if external providers are unavailable, but do not present generated or fabricated content as live data.

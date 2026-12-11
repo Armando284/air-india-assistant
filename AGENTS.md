@@ -49,12 +49,15 @@ The initial technology choices are:
 | Validation | Zod |
 | AI integration | Vercel AI SDK |
 | LLM provider | Groq |
-| Vector database | Qdrant Cloud |
+| Vector database | Weaviate Cloud Free |
+| Embeddings/vectorization | Weaviate Embeddings (integrated, when configured) |
 | Testing | Vitest |
 | Deployment | Vercel |
 | Version control | Git / GitHub |
 | Task management | GitHub Issues |
 | Development assistance | OpenCode |
+
+The project must remain zero-budget and must not require a credit card/payment method for required services.
 
 These choices should remain stable unless a concrete technical limitation justifies a change.
 
@@ -463,13 +466,13 @@ RAG must prioritize relevance, traceability and grounded responses.
 
 ### Vector Database
 
-Qdrant is the selected initial vector database.
+Weaviate Cloud is the selected initial vector database.
 
-- Keep Qdrant integration isolated behind an application-level interface.
-- Never expose Qdrant credentials to the browser.
-- Validate payload structures.
-- Use consistent collection configuration.
-- Handle unavailable clusters and connection errors.
+- Keep Weaviate integration isolated behind an application-level interface.
+- Never expose Weaviate credentials to the browser.
+- Validate collection/schema and payload structures.
+- Use consistent collection configuration and vectorizer settings (or explicit vectors) across ingestion and retrieval.
+- Handle unavailable clusters, auth errors, and connection errors.
 - Keep infrastructure-specific code outside domain logic.
 
 ---
@@ -687,7 +690,7 @@ The project must be deployable using free-tier services wherever possible.
 Initial deployment targets:
 
 - Vercel for the Next.js application.
-- Qdrant Cloud Free for vector storage.
+- Weaviate Cloud Free for vector storage (and Weaviate Embeddings for vectorization when configured/available).
 - Groq for LLM inference, subject to free-tier availability.
 
 Requirements:

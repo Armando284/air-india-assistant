@@ -2,24 +2,15 @@ import { z } from "zod";
 
 const serverEnvSchema = z.object({
   GROQ_API_KEY: z.string().trim().min(1, "GROQ_API_KEY is required."),
-  QDRANT_URL: z
+  WEAVIATE_URL: z
     .string()
     .trim()
-    .url("QDRANT_URL must be a valid URL."),
-  QDRANT_API_KEY: z.string().trim().min(1, "QDRANT_API_KEY is required."),
-  QDRANT_COLLECTION: z
+    .url("WEAVIATE_URL must be a valid URL."),
+  WEAVIATE_API_KEY: z.string().trim().min(1, "WEAVIATE_API_KEY is required."),
+  WEAVIATE_COLLECTION: z
     .string()
     .trim()
-    .min(1, "QDRANT_COLLECTION is required."),
-  EMBEDDING_PROVIDER: z
-    .string()
-    .trim()
-    .min(1, "EMBEDDING_PROVIDER is required."),
-  EMBEDDING_MODEL: z.string().trim().min(1, "EMBEDDING_MODEL is required."),
-  EMBEDDING_API_KEY: z
-    .string()
-    .trim()
-    .min(1, "EMBEDDING_API_KEY is required."),
+    .min(1, "WEAVIATE_COLLECTION is required."),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
