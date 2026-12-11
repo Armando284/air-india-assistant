@@ -1,4 +1,5 @@
 import { getHealthSnapshot, type IntegrationStatus } from "@/lib/health";
+import { DemoDisclosure } from "@/components/demo-disclosure";
 
 function Badge({ ok }: { ok: boolean }) {
   return (
@@ -51,6 +52,10 @@ export async function IntegrationStatusPanel() {
             Checked: {new Date(snapshot.timestamp).toLocaleString()}
           </p>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <DemoDisclosure />
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">

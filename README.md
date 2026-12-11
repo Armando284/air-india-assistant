@@ -50,6 +50,10 @@ Copy `.env.example` to `.env` and provide server-side credentials before running
 
 See [the project specifications](./specs/001-project-foundation.md) and [the architecture](./docs/architecture.md) for the implementation baseline.
 
-## Scope boundary
+## Demo and mock-data boundary
 
-This demo does not represent an official Air India service. It will not provide live flight inventory, real fares, ticket purchase, payment, cancellation, or reservation operations. Mock flight results must be labeled as sample data.
+- This project is an unofficial demo inspired by Air India for a technical exercise. It is not affiliated with, endorsed by, or representative of Air India.
+- The assistant must not claim to be an official Air India service or employee.
+- Flight search uses a deterministic mock dataset only. Results are sample/demo data and must not be presented as real-time availability, real fares, or purchasable inventory.
+- The product does not support booking, payment, ticket purchase, cancellation, reservation changes, or access to live airline reservation systems.
+- Policy answers must be grounded in approved sources; missing evidence must be reported clearly instead of guessed.
