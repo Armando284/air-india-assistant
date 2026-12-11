@@ -199,7 +199,7 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
             <button
               type="button"
               onClick={() => setConfirmClear(false)}
-              className="inline-flex h-9 items-center justify-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+              className="inline-flex h-9 items-center justify-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 reduce-motion:hover:bg-transparent dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
             >
               Cancel
             </button>
@@ -208,7 +208,7 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
             type="button"
             onClick={onClearConversation}
             disabled={isSubmitting || (!hasConversation && !confirmClear)}
-            className="inline-flex h-9 items-center justify-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+            className="inline-flex h-9 items-center justify-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 reduce-motion:hover:bg-transparent disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
             aria-label={confirmClear ? "Confirm clear conversation" : "Start new conversation"}
           >
             {confirmClear ? "Confirm clear" : "New chat"}
@@ -233,7 +233,7 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
                   key={prompt}
                   type="button"
                   onClick={() => onSuggestionSelect(prompt)}
-                  className="rounded-full border border-zinc-300 bg-white px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                  className="rounded-full border border-zinc-300 bg-white px-3 py-2 text-left text-sm text-zinc-700 reduce-motion:hover:bg-transparent dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
                 >
                   {prompt}
                 </button>
@@ -261,7 +261,7 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-3 inline-flex items-center rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-transparent dark:text-amber-100 dark:hover:bg-amber-900/30"
+                className="mt-3 inline-flex items-center rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-900 reduce-motion:hover:bg-transparent dark:border-amber-800 dark:bg-transparent dark:text-amber-100 dark:hover:bg-amber-900/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900 dark:focus-visible:outline-amber-100"
               >
                 Retry
               </button>
@@ -283,7 +283,6 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onComposerKeyDown}
             rows={3}
-            aria-label="Message"
             placeholder="Ask a question..."
             className="min-h-[88px] w-full min-w-0 flex-1 resize-y rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-zinc-600"
           />
