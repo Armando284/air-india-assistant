@@ -4,6 +4,7 @@ import { flightResultSchema, type FlightResult } from "@/features/chat/types";
 
 import { resolveAirport } from "./airports";
 import {
+  flightSearchInputSchema,
   parseFlightSearchInput,
   resolveFlightFollowUp,
   resolveRelativeDate,
@@ -48,6 +49,19 @@ describe("resolveAirport", () => {
     expect(resolveAirport("XXX")).toBeUndefined();
     expect(resolveAirport("")).toBeUndefined();
   });
+
+  it("tolerates surrounding whitespace, case, and repeated inner spaces", () => {
+    expect(resolveAirport("  delhi  ")?.iataCode).toBe("DEL");
+    expect(resolveAirport("DELHI")?.iataCode).toBe("DEL");
+    expect(resolveAirport("New  Delhi")?.iataCode).toBe("DEL");
+    expect(resolveAirport(" bom ")?.iataCode).toBe("BOM");
+  });
+
+  it("does not guess from partial or decorated names", () => {
+    expect(resolveAirport("Delhi Airport")).toBeUndefined();
+    expect(resolveAirport("Delh")).toBeUndefined();
+    expect(resolveAirport("d e l")).toBeUndefined();
+  });
 });
 
 describe("resolveRelativeDate (demo timezone Asia/Kolkata)", () => {
@@ -75,6 +89,43 @@ describe("resolveRelativeDate (demo timezone Asia/Kolkata)", () => {
     const afterMidnightIst = new Date("2026-12-12T19:00:00Z");
     expect(resolveRelativeDate("today", afterMidnightIst)).toBe("2026-12-13");
     expect(resolveRelativeDate("tomorrow", afterMidnightIst)).toBe("2026-12-14");
+  });
+});
+
+describe("flightSearchInputSchema", () => {
+  it("accepts a minimal valid input", () => {
+    expect(
+      flightSearchInputSchema.safeParse({
+        origin: "DEL",
+        destination: "BOM",
+        departureDate: "2026-12-13",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects extra fields and empty strings", () => {
+    expect(
+      flightSearchInputSchema.safeParse({
+        origin: "DEL",
+        destination: "BOM",
+        departureDate: "2026-12-13",
+        passengers: 2,
+      }).success,
+    ).toBe(false);
+    expect(
+      flightSearchInputSchema.safeParse({
+        origin: "",
+        destination: "BOM",
+        departureDate: "2026-12-13",
+      }).success,
+    ).toBe(false);
+    expect(
+      flightSearchInputSchema.safeParse({
+        origin: "DEL",
+        destination: "BOM",
+        departureDate: "   ",
+      }).success,
+    ).toBe(false);
   });
 });
 
@@ -140,6 +191,20 @@ describe("parseFlightSearchInput", () => {
     expect(
       issueCodes({ origin: "DEL", destination: "BOM", departureDate: "someday" }),
     ).toEqual(["invalid_date"]);
+  });
+
+  it("reports invalid fields for empty strings and unsupported extra fields", () => {
+    expect(
+      issueCodes({ origin: "", destination: "BOM", departureDate: "2026-12-13" }),
+    ).toContain("invalid_field");
+    expect(
+      issueCodes({
+        origin: "DEL",
+        destination: "BOM",
+        departureDate: "2026-12-13",
+        passengers: 2,
+      }),
+    ).toContain("invalid_field");
   });
 
   it("collects multiple resolution issues at once", () => {
