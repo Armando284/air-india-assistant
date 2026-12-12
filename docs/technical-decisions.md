@@ -41,21 +41,23 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-004 — Weaviate Cloud Free for vector retrieval
 
-- **Status:** Proposed (free-tier/feature verification required at implementation time)
+- **Status:** Accepted
+- **Decision evidence:** Verified on 2026-12-11 against the provisioned free cluster (`us-east-1`) with `weaviate-client@3.15.4`. The cluster was reachable and ready, and Weaviate documents the free cluster as always free (no payment method). Weaviate docs (free-tier table dated September 2026) list the free cluster as always free with 1 collection, 100,000 objects, and up to 3 tenants. Free-cluster Weaviate Embeddings is limited to 2,000 requests/day.
 - **Decision:** Use Weaviate Cloud Free for the knowledge index.
 - **Context:** The project must be zero-budget and must not require a credit card/payment method. The previous Qdrant plan is replaced to align with this constraint and simplify vectorization.
 - **Alternatives:** Qdrant Cloud, pgvector, Chroma, in-memory vector search.
 - **Rationale:** Managed vector DB with a documented free tier and built-in Weaviate Embeddings option (no separate embedding provider key when using integrated vectorization). Keeps RAG deployable without paid infrastructure.
-- **Consequences:** Adds a network dependency and external service credentials. Free tier has limits/quotas (verify current values before demo). Collection vectorizer/vector config must match ingestion and query. Keep Weaviate-specific code behind an adapter.
+- **Consequences:** Adds a network dependency and external service credentials. The free plan allows exactly one collection, so provisioning and verification scripts must reuse the application collection or delete temporary probe collections; parallel collections are not available. Free-tier limits/quotas can change (confirm current values before the demo). Collection vectorizer/vector config must match ingestion and query. Keep Weaviate-specific code behind an adapter.
 
 ## TD-005 — Weaviate Embeddings (integrated) as default vectorization path
 
-- **Status:** Proposed (model/dimensions verification required at implementation time)
-- **Decision:** Prefer Weaviate Embeddings (Weaviate-managed text2vec-weaviate) for ingestion and query vectorization when the selected model is verified available on the project's Weaviate Cloud Free setup.
+- **Status:** Accepted
+- **Decision evidence:** Verified on 2026-12-11 with `weaviate-client@3.15.4` against the free cluster. The cluster exposed the `text2vec-weaviate` module. Model `Snowflake/snowflake-arctic-embed-l-v2.0` produced 1024-dimension vectors with cosine distance for sample policy text. A `nearText` query then returned the semantically matching cabin-baggage chunk via the same collection-level vectorizer. Observed default `indexConfig` was HFresh with 1-bit RQ quantization and replica factor 4; record or override these settings when the collection is created in #15. Free clusters allow up to 2,000 embedding requests/day.
+- **Decision:** Use Weaviate Embeddings (`text2vec-weaviate`, model `Snowflake/snowflake-arctic-embed-l-v2.0`, 1024 dimensions, cosine distance) for ingestion and query vectorization.
 - **Context:** The project cannot pay for external embedding APIs. Weaviate docs state Weaviate Embeddings is available for Weaviate Cloud users and can be tried for free on a free database; requests are authenticated through the Weaviate cluster connection.
 - **Alternatives:** External embedding provider API, local embedding model, bring-your-own vectors.
 - **Rationale:** Minimizes secrets/configuration and avoids a separate embedding bill/API key while keeping ingestion/retrieval configuration consistent.
-- **Consequences:** Must verify the exact model name, vector dimensions, rate limits, and regional availability at implementation time. Ingestion and retrieval must use the same vectorizer/model/config. If integrated embeddings are unavailable in practice, fall back to a no-cost local/offline embedding strategy (documented before implementation) rather than a paid API.
+- **Consequences:** The vectorizer/model is configured once on the collection; ingestion inserts text and retrieval uses `nearText`, so both paths share the same model and dimensions and neither supplies explicit vectors. Ingestion must batch inserts and skip unchanged chunks to stay within the free 2,000 requests/day allowance. If the model is unavailable or deprecated, select a verified replacement and recreate/re-ingest the collection before changing dimensions; never mix vector configs between ingestion and retrieval.
 
 ## TD-011 — Chat routing uses explicit orchestration before agent frameworks
 
@@ -148,8 +150,8 @@ Replace **Proposed** with **Accepted** once the choice is implemented and verifi
 | TD-001 | TBD | Proposed | `package.json`, app structure |
 | TD-002 | `ai@7.1.2` + `@ai-sdk/groq@4.0.92` | Accepted | Live `generateText` compatibility test |
 | TD-003 | Groq via `@ai-sdk/groq@4.0.92`, model `openai/gpt-oss-20b` | Accepted | Authenticated models/completion test |
-| TD-004 | Weaviate Cloud Free (collection TBD) | Proposed | Weaviate collection/vectorizer configuration |
-| TD-005 | Weaviate Embeddings text2vec-weaviate (model TBD) | Proposed | Vectorizer config and ingestion/retrieval parity |
+| TD-004 | Weaviate Cloud Free (`us-east-1`, 1 collection, 100k objects) | Accepted | Live cluster probe + Weaviate free-tier docs |
+| TD-005 | `text2vec-weaviate`, `Snowflake/snowflake-arctic-embed-l-v2.0`, 1024 dims, cosine | Accepted | Live sample embed (1024 dims) + `nearText` parity probe |
 | TD-006 | TBD | Proposed | Flight fixtures and tests |
 | TD-007 | TBD | Proposed | Conversation state implementation |
 | TD-008 | TBD | Proposed | Orchestrator implementation |
