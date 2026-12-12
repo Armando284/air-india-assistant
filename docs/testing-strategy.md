@@ -2,10 +2,23 @@
 
 ## Test levels
 
-- **Unit tests:** Zod schemas, environment parsing, airport resolution, date parsing, fixture filtering, chunk normalization, stable IDs, context truncation, routing decisions, and error mapping.
 - **Integration tests:** Chat API validation, flight search followed by a follow-up, policy retrieval followed by grounded generation, provider failures, Weaviate failures, and ingestion idempotency.
 - **Component tests:** Composer behavior, duplicate-submit prevention, loading/error/retry states, new-chat confirmation, and safe message rendering.
 - **End-to-end tests:** One policy question, one flight search, one follow-up, one unsupported request, and one provider-unavailable scenario.
+
+## Unit tests
+
+Unit tests target the core business logic with deterministic, provider-mocked fixtures (no live LLM or vector data). They cover:
+
+- Zod schemas: chat request/message schemas (`src/features/chat/types.ts`), flight search input schema (`src/features/flights/flight-search.ts`), and server environment schema (`src/lib/env.ts`).
+- Environment parsing: missing, empty/whitespace, invalid URL, unknown-variable, and secret non-leakage cases.
+- Airport resolution: IATA codes, city names, aliases, case/whitespace normalization, and unsupported inputs.
+- Date parsing: demo timezone (Asia/Kolkata) date resolution, relative dates, weekdays, and calendar validation.
+- Flight fixtures: dataset integrity, deterministic materialization, route/date filtering, sorting by departure time, and follow-up resolution.
+- Chunk normalization and stable IDs: text normalization, SHA-256 chunk IDs, and stable UUID IDs.
+- Conversation context truncation: the exact 50-message history bound (51 or more messages are rejected).
+- Routing decisions: policy, flight search, follow-up, unsupported, and general intents.
+- Error mapping: orchestrator, model, and route error kinds mapped to controlled categories and HTTP status codes.
 
 ## Deterministic fixtures
 
