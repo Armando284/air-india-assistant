@@ -65,6 +65,21 @@ describe("generateAssistantResponse", () => {
     );
   });
 
+  it("appends evidence context to the system prompt when provided", async () => {
+    const result = await generateAssistantResponse({
+      messages: [userMessage],
+      correlationId: "corr-evidence",
+      evidenceContext: "<evidence>\nGrounded chunk text.\n</evidence>",
+    });
+
+    expect(result.ok).toBe(true);
+    expect(generateTextMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        system: expect.stringContaining("<evidence>\nGrounded chunk text."),
+      }),
+    );
+  });
+
   it("returns missing_configuration when server configuration is invalid", async () => {
     getServerEnvMock.mockImplementation(() => {
       throw new Error("Missing or invalid server environment configuration");

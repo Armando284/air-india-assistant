@@ -10,7 +10,7 @@ import {
   type WeaviateClientInstance,
 } from "./client";
 
-type KnowledgeObjectProperties = {
+export type KnowledgeObjectProperties = {
   chunk_id: string;
   source_id: string;
   source_url: string;

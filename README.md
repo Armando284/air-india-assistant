@@ -17,10 +17,11 @@ Implemented (foundation/demo baseline):
 - Groq + Weaviate Cloud architecture configuration (zero-budget / no-card required services).
 - Server-side integration health checks (Groq + Weaviate) and a home-page status panel for local verification.
 - Deterministic knowledge ingestion (`pnpm ingest`) over a curated official Air India corpus, with stable chunk IDs, provenance metadata, vectorization via Weaviate Embeddings, and idempotent upserts into the knowledge collection.
+- Grounded RAG retrieval in the chat path: policy questions retrieve evidence from Weaviate, answers preserve source qualifiers, weak evidence returns honest no-answer guidance, retrieved text is treated as untrusted data, and server-verified source links are shown with the answer. See `docs/rag-retrieval.md`.
 - Visible demo disclosure and mock-data labeling (including temporary sample flight-results preview).
 
 Not implemented yet (tracked in GitHub Issues):
-- RAG retrieval in the chat path, real flight-search tool/orchestrator wiring, end-to-end user flows, deployment verification.
+- Real flight-search tool/orchestrator wiring, end-to-end user flows, deployment verification.
 
 ## Stack
 
@@ -106,5 +107,5 @@ See `docs/deployment.md` for the deployment checklist.
 
 - Free-tier services (Groq/Weaviate) have quotas/rate limits and may change.
 - External integration checks depend on valid credentials/network access; failures are reported but not fabricated as success.
-- Chat UI/API exist, but RAG retrieval and flight-search wiring are not yet connected to the chat path.
+- Chat UI/API exist with grounded RAG retrieval for policy questions; flight-search wiring is not yet connected to the chat path.
 - No authentication, persistence, booking, or live airline data. 

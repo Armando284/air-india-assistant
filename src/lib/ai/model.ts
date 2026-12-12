@@ -19,6 +19,12 @@ export type ModelResult =
 export type GenerateAssistantResponseOptions = {
   messages: ChatRequestMessage[];
   correlationId: string;
+  /**
+   * Server-built grounding context (retrieved evidence plus its handling
+   * rules). When present, it is appended to the system prompt so policy
+   * answers are grounded in retrieved evidence instead of model memory.
+   */
+  evidenceContext?: string;
 };
 
 const SYSTEM_PROMPT = `You are an Air India-inspired assistant for a public demo. You are helpful, concise, and professional.
@@ -64,7 +70,7 @@ function unexpectedError(): ModelResult {
 export async function generateAssistantResponse(
   options: GenerateAssistantResponseOptions,
 ): Promise<ModelResult> {
-  const { messages } = options;
+  const { messages, evidenceContext } = options;
 
   try {
     // Validates all required server configuration without exposing values.
@@ -74,9 +80,13 @@ export async function generateAssistantResponse(
   }
 
   try {
+    const systemPrompt = evidenceContext
+      ? `${SYSTEM_PROMPT}\n\n${evidenceContext}`
+      : SYSTEM_PROMPT;
+
     const result = await generateText({
       model: groq(DEFAULT_GROQ_MODEL),
-      system: SYSTEM_PROMPT,
+      system: systemPrompt,
       messages: toModelMessages(messages),
       maxOutputTokens: 512,
     });
