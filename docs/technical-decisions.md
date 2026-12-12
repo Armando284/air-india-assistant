@@ -84,6 +84,15 @@ This is the decision log for the exercise. Update entries when implementation ch
 - **Rationale:** This matches the current scope and avoids unnecessary infrastructure.
 - **Consequences:** State must be server-owned in meaning and validated in shape; reload persistence is not guaranteed.
 
+## TD-014 — Server chat API endpoint with an isolated LLM provider adapter
+
+- **Status:** Accepted
+- **Decision:** Implement `POST /api/chat` that validates the request with `chatRequestSchema`, bounds history, and delegates generation to a server-only provider adapter (`src/lib/ai/model.ts`) wrapping `@ai-sdk/groq` + `ai` `generateText` with model `openai/gpt-oss-20b`. The UI calls the endpoint through a small client connector component.
+- **Context:** The chat shell needs a real assistant response while keeping credentials, the system prompt, and error handling server-side.
+- **Alternatives:** A `"use server"` action calling the adapter directly (skips the documented HTTP boundary); provider SDK used inline in the route (couples the route to one provider).
+- **Rationale:** An explicit adapter keeps the provider swappable and testable; a real HTTP endpoint is the boundary the later orchestrator (issue #19) will extend with RAG and flight routing.
+- **Consequences:** The endpoint returns the general response path only until routing lands. Errors map to controlled categories (400/503/500) with a correlation id. Server configuration is validated before generation. Multi-turn history is not yet forwarded by the client connector; it will be added with the orchestrator.
+
 ## TD-006 — Deterministic mock flight data
 
 - **Status:** Proposed
@@ -146,3 +155,4 @@ Replace **Proposed** with **Accepted** once the choice is implemented and verifi
 | TD-008 | TBD | Proposed | Orchestrator implementation |
 | TD-009 | TBD | Proposed | Test configuration |
 | TD-010 | No auth / no booking | Accepted | Scope and UI disclosure |
+| TD-014 | `POST /api/chat` + `src/lib/ai/model.ts` (Groq `openai/gpt-oss-20b`) | Accepted | Route/adapter unit tests, production build, `/api/chat` registered as dynamic |
