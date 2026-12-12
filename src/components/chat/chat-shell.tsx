@@ -2,7 +2,10 @@
 
 import { useRef, useState } from "react";
 
-import type { ChatMessage } from "@/features/chat/types";
+import type {
+  ChatMessage,
+  ChatSourceReference,
+} from "@/features/chat/types";
 
 const SUGGESTED_PROMPTS = [
   "What is the cabin baggage allowance?",
@@ -20,7 +23,7 @@ type UiState =
   | "provider_unavailable";
 
 type SendResult =
-  | { ok: true; content: string }
+  | { ok: true; content: string; sources?: ChatSourceReference[] }
   | { ok: false; kind: "provider_unavailable" | "error" };
 
 export type ChatSendMessage = (
@@ -70,6 +73,27 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         </p>
         {/* Render as text only (no HTML) for safety. */}
         <p className="whitespace-pre-wrap break-words">{message.content}</p>
+        {!isUser && message.metadata?.sources?.length ? (
+          <div className="mt-3 border-t border-zinc-200 pt-2 dark:border-zinc-700">
+            <p className="text-[11px] font-medium uppercase tracking-wide opacity-70">
+              Sources
+            </p>
+            <ul className="mt-1 space-y-1">
+              {message.metadata.sources.map((source) => (
+                <li key={source.url}>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sky-700 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-sky-300 dark:focus-visible:outline-zinc-100"
+                  >
+                    {source.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
     </li>
   );
@@ -107,6 +131,9 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
           role: "assistant",
           content: result.content,
           createdAt: new Date().toISOString(),
+          ...(result.sources && result.sources.length > 0
+            ? { metadata: { sources: result.sources } }
+            : {}),
         };
         setMessages((prev) => [...prev, assistantMessage]);
         setPendingMessage(null);

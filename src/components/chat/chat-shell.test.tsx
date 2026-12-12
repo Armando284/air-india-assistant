@@ -99,6 +99,37 @@ describe("ChatShell", () => {
     expect((screen.getByRole("button", { name: "Send message" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it("renders retrieved source links on the assistant message", async () => {
+    const sendMessage = vi.fn().mockResolvedValue({
+      ok: true,
+      content: "One cabin bag up to 7 kg in Economy.",
+      sources: [
+        {
+          title: "Cabin Baggage Allowance",
+          url: "https://www.airindia.com/in/en/travel-information/baggage-guidelines/cabin-baggage.html",
+        },
+      ],
+    });
+
+    render(<ChatShell sendMessage={sendMessage} />);
+    fireEvent.change(screen.getByLabelText("Message"), {
+      target: { value: "What is the cabin baggage allowance?" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const link = screen.getByRole("link", { name: "Cabin Baggage Allowance" });
+    expect(link.getAttribute("href")).toBe(
+      "https://www.airindia.com/in/en/travel-information/baggage-guidelines/cabin-baggage.html",
+    );
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+    expect(screen.getByText("Sources")).toBeTruthy();
+  });
+
   it("shows provider-unavailable state and retries the same message", async () => {
     const sendMessage = vi
       .fn()

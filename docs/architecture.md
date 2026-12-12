@@ -61,6 +61,7 @@ Keep the orchestrator explicit and testable. Avoid introducing a multi-agent fra
 - Queries Weaviate.
 - Returns text chunks plus provenance.
 - Enforces relevance / no-answer behavior before asking the LLM to formulate a policy response.
+- Implemented in `src/features/knowledge/retrieval/` and `src/lib/weaviate/knowledge-retrieval.ts`; the chat route grounds policy answers in retrieved evidence and attaches server-verified sources. Parameters, threshold evaluation, and failure handling are documented in `docs/rag-retrieval.md`.
 
 ### 2.5 Knowledge ingestion
 A separate command/script. It is not invoked for every chat message. It reads curated source material, extracts and chunks it, creates embeddings, and upserts stable objects/vectors to Weaviate. The implemented pipeline, corpus, metadata, and update/quota procedure are documented in `docs/knowledge-ingestion.md`.

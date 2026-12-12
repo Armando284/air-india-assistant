@@ -37,6 +37,10 @@
 
 ## OQ-004 — Retrieval relevance threshold
 
+- **Status:** Resolved
+- **Resolution:** Defaults are top-K 8 and minimum certainty 0.68 (Weaviate cosine-derived score, not a calibrated probability), with an 8s timeout. Small follow-up questions are prefixed with the previous user message to preserve topic context.
+- **Verified:** Live probe on 2026-12-12 against the 18-chunk corpus: answerable questions scored 0.708–0.864 at the top hit, while unsupported questions (refund 0.674, visa 0.636, hotel 0.613) fell below the threshold and receive the no-answer response. See `docs/rag-retrieval.md` §3 for the full evaluation table. Re-evaluate when the corpus or embedding model changes.
+
 - **Question:** Which top-K and score threshold provide useful grounded retrieval for the curated corpus?
 - **Why it matters:** Too strict can force no-answer behavior; too loose can supply weak evidence.
 - **Alternatives:** Configurable threshold by question class or a fixed conservative threshold.
