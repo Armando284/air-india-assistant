@@ -63,7 +63,7 @@ Keep the orchestrator explicit and testable. Avoid introducing a multi-agent fra
 - Enforces relevance / no-answer behavior before asking the LLM to formulate a policy response.
 
 ### 2.5 Knowledge ingestion
-A separate command/script. It is not invoked for every chat message. It reads curated source material, extracts and chunks it, creates embeddings, and upserts stable objects/vectors to Weaviate.
+A separate command/script. It is not invoked for every chat message. It reads curated source material, extracts and chunks it, creates embeddings, and upserts stable objects/vectors to Weaviate. The implemented pipeline, corpus, metadata, and update/quota procedure are documented in `docs/knowledge-ingestion.md`.
 
 ### 2.6 Flight search
 A deterministic function over version-controlled mock data. It validates route/date input, filters matching flights, and returns typed structured results. It does not book tickets.

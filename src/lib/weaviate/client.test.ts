@@ -336,6 +336,21 @@ describe("ensureKnowledgeCollection", () => {
     expect(text2VecWeaviateMock).not.toHaveBeenCalled();
   });
 
+  it("canonicalizes lowercase collection names to Weaviate's convention", async () => {
+    existsMock.mockResolvedValue(false);
+
+    const result = await ensureKnowledgeCollection(mockClient, {
+      name: "air_india_knowledge",
+    });
+
+    expect(result.name).toBe("Air_india_knowledge");
+    expect(existsMock).toHaveBeenCalledWith("Air_india_knowledge");
+    expect(createMock).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Air_india_knowledge" }),
+    );
+    expect(getCollectionMock).toHaveBeenCalledWith("Air_india_knowledge");
+  });
+
   it("fails visibly when an existing collection has a different configuration", async () => {
     existsMock.mockResolvedValue(true);
     const config = validCollectionConfig();

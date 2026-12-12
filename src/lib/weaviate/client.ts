@@ -96,6 +96,14 @@ function sortProperties(properties: readonly string[]): string[] {
   return [...properties].sort();
 }
 
+function normalizeCollectionName(name: string): string {
+  if (name.length === 0) {
+    return name;
+  }
+
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 export function assertVectorDimensions(
   vector: unknown,
   expected: number = KNOWLEDGE_EMBEDDING_CONFIG.dimensions,
@@ -231,7 +239,9 @@ export async function ensureKnowledgeCollection(
   options?: { name?: string },
 ): Promise<EnsureKnowledgeCollectionResult> {
   const env = readServerEnv();
-  const name = options?.name ?? env.WEAVIATE_COLLECTION;
+  const name = normalizeCollectionName(
+    options?.name ?? env.WEAVIATE_COLLECTION,
+  );
 
   let exists: boolean;
   try {
