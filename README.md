@@ -18,11 +18,12 @@ Implemented (foundation/demo baseline):
 - Server-side integration health checks (Groq + Weaviate) and a home-page status panel for local verification.
 - Deterministic knowledge ingestion (`pnpm ingest`) over a curated official Air India corpus, with stable chunk IDs, provenance metadata, vectorization via Weaviate Embeddings, and idempotent upserts into the knowledge collection.
 - Grounded RAG retrieval in the chat path: policy questions retrieve evidence from Weaviate, answers preserve source qualifiers, weak evidence returns honest no-answer guidance, retrieved text is treated as untrusted data, and server-verified source links are shown with the answer. See `docs/rag-retrieval.md`.
-- Mock flight search domain layer: documented airport catalog (IATA/city resolution), deterministic version-controlled fixtures, Zod-validated search input, Asia/Kolkata relative-date policy, departure-time sorting, honest zero results, and mock-data labeling. See `docs/flight-search.md`. Chat-path wiring is tracked in #19.
+- Mock flight search domain layer: documented airport catalog (IATA/city resolution), deterministic version-controlled fixtures, Zod-validated search input, Asia/Kolkata relative-date policy, departure-time sorting, honest zero results, and mock-data labeling. See `docs/flight-search.md`.
+- Server-side AI orchestrator in the chat path: deterministic intent routing (policy → RAG, flight search → mock search with clarification for missing parameters, follow-ups → structured conversation state, booking actions → in-scope redirect, general → LLM), controlled error categories, and correlation-id logging. See `docs/ai-orchestration.md`.
 - Visible demo disclosure and mock-data labeling (including temporary sample flight-results preview).
 
 Not implemented yet (tracked in GitHub Issues):
-- Real flight-search tool/orchestrator wiring, end-to-end user flows, deployment verification.
+- End-to-end user-flow verification and deployment verification.
 
 ## Stack
 

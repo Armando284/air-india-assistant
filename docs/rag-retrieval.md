@@ -50,9 +50,9 @@ Top-hit certainty for representative queries:
 
 Short follow-ups score poorly alone ("and for Business class?" → 0.647) but recover with topic context (previous user message prepended → 0.741), which is why `buildRetrievalQuery` prefixes follow-ups of six words or fewer. Thresholds are corpus-specific: re-run this probe when the corpus or model changes. The refund query sits just below the threshold (0.674 vs 0.68); its top chunk only mentions refund requests for missed check-in, so a borderline pass would still be constrained by the grounding rules to state the limitation.
 
-## 4. Policy intent detection (interim)
+## 4. Policy intent detection
 
-`detectPolicyIntent` is a deterministic keyword heuristic (baggage, check-in, boarding pass, visa, passport, documents, refund, allowance, travel policy/information, …). It is intentionally broad: policy-flavored questions outside corpus coverage (refunds, visas) route to retrieval and receive the safe no-answer response instead of a hallucinated policy. A conversation stays in policy mode once any user message is a policy question, so follow-ups remain grounded. Proper intent routing belongs to the orchestrator (#19), which may replace this heuristic.
+`detectPolicyIntent` is a deterministic keyword heuristic (baggage, check-in, boarding pass, visa, passport, documents, refund, allowance, travel policy/information, …) used by the orchestrator's intent classifier (`docs/ai-orchestration.md` §3). It is intentionally broad: policy-flavored questions outside corpus coverage (refunds, visas) route to retrieval and receive the safe no-answer response instead of a hallucinated policy. A conversation stays in policy mode once any user message is a policy question, so follow-ups remain grounded.
 
 ## 5. Grounding and prompt-injection defense (RAG-005 to RAG-008, RAG-010)
 
@@ -87,5 +87,5 @@ Retrieval never falls back to answering policy questions from model memory on fa
 ## 8. Limitations
 
 - Threshold/top-K tuned on the small curated corpus (18 chunks); larger corpora need re-evaluation.
-- Keyword intent detection can misclassify unusual phrasings; #19's orchestrator is the long-term routing owner.
+- Keyword intent detection can misclassify unusual phrasings; the orchestrator's classifier is the routing owner.
 - Evidence is a point-in-time curation (checked 2026-12-12); policy changes require corpus updates and re-ingestion (#16).

@@ -40,8 +40,8 @@ export type FlightResult = z.infer<typeof flightResultSchema>;
 
 export const chatMessageMetadataSchema = z
   .object({
-    sources: z.array(chatSourceReferenceSchema).optional(),
-    flightResults: z.array(flightResultSchema).optional(),
+    sources: z.array(chatSourceReferenceSchema).max(20).optional(),
+    flightResults: z.array(flightResultSchema).max(20).optional(),
   })
   .strict();
 
@@ -61,14 +61,21 @@ export type ChatTranscript = ChatMessage[];
 
 /**
  * Wire message shape shared by client/server request payloads.
- * Excludes metadata and any privileged/system fields.
+ *
+ * Metadata is included (bounded and Zod-validated) so structured flight
+ * results from earlier assistant turns can travel with the transcript for
+ * follow-up resolution (TD-013); privileged/system fields stay excluded.
  */
-export const chatRequestMessageSchema = chatMessageSchema.pick({
-  id: true,
-  role: true,
-  content: true,
-  createdAt: true,
-});
+export const chatRequestMessageSchema = chatMessageSchema
+  .pick({
+    id: true,
+    role: true,
+    content: true,
+    createdAt: true,
+  })
+  .extend({
+    metadata: chatMessageMetadataSchema.optional(),
+  });
 
 export type ChatRequestMessage = z.infer<typeof chatRequestMessageSchema>;
 

@@ -55,6 +55,7 @@ A small server-side module, not a separate service. It coordinates:
 - Source / flight result metadata.
 
 Keep the orchestrator explicit and testable. Avoid introducing a multi-agent framework without a demonstrated benefit.
+- Implemented in `src/features/assistant/` with deterministic intent routing (policy → RAG, flight search → mock search with deterministic extraction/clarification, follow-up → structured metadata state, booking actions → unsupported redirect, general → LLM), controlled error categories, and correlation-id logging. See `docs/ai-orchestration.md`.
 
 ### 2.4 Knowledge retrieval
 - Embeds the user query with the same embedding model used by ingestion.
