@@ -30,6 +30,19 @@ describe("normalizeText", () => {
     expect(normalizeText(input)).toBe(input);
   });
 
+  it("composes unicode canonical forms (NFC)", () => {
+    const decomposed = "Café"; // e + combining acute accent
+    const normalized = normalizeText(decomposed);
+
+    expect(normalized).toBe("Café");
+    expect(normalized.length).toBe(4);
+  });
+
+  it("reduces empty and whitespace-only input to an empty string", () => {
+    expect(normalizeText("")).toBe("");
+    expect(normalizeText("  \n\n\t ")).toBe("");
+  });
+
   it("is idempotent", () => {
     const input = "  Heading\r\n\r\n\r\n- 15 kg\t \n\n";
     const once = normalizeText(input);

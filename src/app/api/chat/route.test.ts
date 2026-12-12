@@ -170,6 +170,20 @@ describe("POST /api/chat", () => {
     expect(orchestrateMock).not.toHaveBeenCalled();
   });
 
+  it("accepts history exactly at the bound", async () => {
+    const messages = Array.from({ length: 50 }, (_, index) => ({
+      id: `msg-${index}`,
+      role: "user",
+      content: "hello",
+      createdAt: "2026-12-11T00:00:00.000Z",
+    }));
+
+    const response = await callRoute({ messages, currentMessage: validRequest.currentMessage });
+
+    expect(response.status).toBe(200);
+    expect(orchestrateMock).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ["missing_configuration", 503],
     ["provider_unavailable", 503],
