@@ -2,14 +2,14 @@ import { normalizeText } from "@/features/knowledge/ingestion/normalize";
 import type { ChatRequestMessage } from "@/features/chat/types";
 
 /**
- * Interim keyword-based policy detection for the chat path.
+ * Keyword-based policy detection used by the chat orchestrator's intent
+ * classifier (src/features/assistant/intent.ts).
  *
  * This is deliberately a small deterministic heuristic: broad enough that
  * policy-flavored questions reach retrieval (and therefore the safe
  * no-answer behavior when the corpus has no coverage) instead of being
  * answered from model memory, while greetings and flight requests stay on
- * the general path. The orchestrator in #19 owns proper intent routing and
- * may replace this module.
+ * their own paths.
  */
 const POLICY_PATTERNS: readonly RegExp[] = [
   /baggage/u,

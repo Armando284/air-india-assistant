@@ -1,6 +1,6 @@
 # Flight Search (Mock Dataset)
 
-- **Status:** Implemented (domain layer; chat wiring belongs to the #19 orchestrator)
+- **Status:** Implemented (domain layer, wired into the chat path by the #19 orchestrator)
 - **Related specifications:** `specs/006-flight-search.md` (FLIGHT-001 to FLIGHT-011)
 - **Implementation:** `src/features/flights/` (`airports.ts`, `mock-flights.ts`, `demo-dates.ts`, `flight-search.ts`)
 
@@ -62,10 +62,10 @@ All fixture times are expressed with the fixed `+05:30` demo offset. This is a d
 - multiple matches → `ambiguous` (caller asks which flight)
 - no match or no criteria → `none` (caller asks the user to repeat route/date or pick a result)
 
-Natural-language extraction of the reference is the orchestrator's job (#19); this function is the pure domain contract it will call.
+Natural-language extraction of the reference is the orchestrator's job (`docs/ai-orchestration.md` §5); this function is the pure domain contract it calls.
 
 ## 6. Limitations
 
-- Search is a domain function only; it is not yet wired into the chat path (#19 orchestrator, #22 UI).
+- Search runs through the orchestrator's deterministic extraction; richer flight-card UI is #22 scope.
 - No round-trip, multi-city, passenger-count, or fare-class filtering; cabin class and price are descriptive fixture attributes.
 - The catalog and fixtures are a small demo subset, not Air India's network.

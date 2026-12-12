@@ -2,11 +2,12 @@
 
 import {
   chatSourceReferenceSchema,
-  type ChatMessage,
+  flightResultSchema,
   type ChatSourceReference,
+  type FlightResult,
 } from "@/features/chat/types";
 
-import { ChatShell } from "./chat-shell";
+import { ChatShell, type ChatSendMessage } from "./chat-shell";
 
 const CHAT_API_URL = "/api/chat";
 
@@ -22,19 +23,25 @@ function parseSources(data: unknown): ChatSourceReference[] | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
-async function sendMessage(
-  message: ChatMessage,
-  signal: AbortSignal,
-): Promise<
-  | { ok: true; content: string; sources?: ChatSourceReference[] }
-  | { ok: false; kind: "provider_unavailable" | "error" }
-> {
+function parseFlightResults(data: unknown): FlightResult[] | undefined {
+  if (!data || typeof data !== "object" || !("flightResults" in data)) {
+    return undefined;
+  }
+
+  const parsed = flightResultSchema
+    .array()
+    .safeParse((data as { flightResults?: unknown }).flightResults);
+
+  return parsed.success ? parsed.data : undefined;
+}
+
+const sendMessage: ChatSendMessage = async (request, signal) => {
   const response = await fetch(CHAT_API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      messages: [message],
-      currentMessage: message,
+      messages: request.messages,
+      currentMessage: request.currentMessage,
     }),
     signal,
   });
@@ -51,11 +58,12 @@ async function sendMessage(
       ok: true,
       content: (data as { content?: string }).content ?? "",
       sources: parseSources(data),
+      flightResults: parseFlightResults(data),
     };
   }
 
   return { ok: false, kind: "error" };
-}
+};
 
 export function ChatConnector() {
   return <ChatShell sendMessage={sendMessage} />;

@@ -130,6 +130,94 @@ describe("ChatShell", () => {
     expect(screen.getByText("Sources")).toBeTruthy();
   });
 
+  it("renders sample flight results with the mock-data label", async () => {
+    const sendMessage = vi.fn().mockResolvedValue({
+      ok: true,
+      content: "Sample flights from Delhi to Mumbai",
+      flightResults: [
+        {
+          id: "ai101-del-bom@2026-12-12",
+          flightNumber: "AI101",
+          origin: "DEL",
+          destination: "BOM",
+          departureTime: "2026-12-12T06:00:00+05:30",
+          arrivalTime: "2026-12-12T08:15:00+05:30",
+          duration: "PT2H15M",
+          status: "scheduled",
+          priceLabel: "INR 6,499",
+          isMockData: true,
+        },
+      ],
+    });
+
+    render(<ChatShell sendMessage={sendMessage} />);
+    fireEvent.change(screen.getByLabelText("Message"), {
+      target: { value: "Find flights from Delhi to Mumbai tomorrow" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText(/Sample data only/i)).toBeTruthy();
+    expect(screen.getByText(/AI101 · DEL → BOM · 06:00 · INR 6,499/)).toBeTruthy();
+  });
+
+  it("forwards the prior transcript including structured flight results", async () => {
+    const sendMessage = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        content: "Sample flights",
+        flightResults: [
+          {
+            id: "ai101-del-bom@2026-12-12",
+            flightNumber: "AI101",
+            origin: "DEL",
+            destination: "BOM",
+            departureTime: "2026-12-12T06:00:00+05:30",
+            arrivalTime: "2026-12-12T08:15:00+05:30",
+            duration: "PT2H15M",
+            status: "scheduled",
+            isMockData: true,
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ ok: true, content: "AI101 details" });
+
+    render(<ChatShell sendMessage={sendMessage} />);
+    fireEvent.change(screen.getByLabelText("Message"), {
+      target: { value: "Find flights from Delhi to Mumbai tomorrow" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    fireEvent.change(screen.getByLabelText("Message"), {
+      target: { value: "What about the 6:00 flight?" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const secondRequest = sendMessage.mock.calls[1]?.[0] as {
+      messages: Array<{
+        role: string;
+        content: string;
+        metadata?: { flightResults?: Array<{ flightNumber: string }> };
+      }>;
+      currentMessage: { content: string };
+    };
+    expect(secondRequest.currentMessage.content).toBe("What about the 6:00 flight?");
+    expect(secondRequest.messages).toHaveLength(2);
+    expect(secondRequest.messages[1]?.metadata?.flightResults?.[0]?.flightNumber).toBe(
+      "AI101",
+    );
+  });
+
   it("shows provider-unavailable state and retries the same message", async () => {
     const sendMessage = vi
       .fn()
@@ -217,8 +305,10 @@ describe("ChatShell", () => {
     });
 
     expect(sendMessage).toHaveBeenCalledTimes(2);
-    const secondCallArg = sendMessage.mock.calls[1]?.[0] as { content: string } | undefined;
-    expect(secondCallArg?.content).toBe("Second question");
+    const secondCallArg = sendMessage.mock.calls[1]?.[0] as
+      | { currentMessage: { content: string } }
+      | undefined;
+    expect(secondCallArg?.currentMessage.content).toBe("Second question");
     expect(screen.queryByText("First question")).toBeNull();
     expect(screen.getByText("Second answer")).toBeTruthy();
   });

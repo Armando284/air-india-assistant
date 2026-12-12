@@ -2,9 +2,11 @@
 
 import { useRef, useState } from "react";
 
+import { MockFlightDataLabel } from "@/components/demo-disclosure";
 import type {
   ChatMessage,
   ChatSourceReference,
+  FlightResult,
 } from "@/features/chat/types";
 
 const SUGGESTED_PROMPTS = [
@@ -23,11 +25,16 @@ type UiState =
   | "provider_unavailable";
 
 type SendResult =
-  | { ok: true; content: string; sources?: ChatSourceReference[] }
+  | {
+      ok: true;
+      content: string;
+      sources?: ChatSourceReference[];
+      flightResults?: FlightResult[];
+    }
   | { ok: false; kind: "provider_unavailable" | "error" };
 
 export type ChatSendMessage = (
-  message: ChatMessage,
+  request: { messages: ChatMessage[]; currentMessage: ChatMessage },
   signal: AbortSignal,
 ) => Promise<SendResult>;
 
@@ -42,7 +49,7 @@ function createId(): string {
   return `msg-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-const defaultSendMessage: ChatSendMessage = async (_message, signal) => {
+const defaultSendMessage: ChatSendMessage = async (_request, signal) => {
   await new Promise<void>((resolve, reject) => {
     const timeout = window.setTimeout(resolve, 300);
     signal.addEventListener(
@@ -59,6 +66,7 @@ const defaultSendMessage: ChatSendMessage = async (_message, signal) => {
 
 function MessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
+  const flightResults = message.metadata?.flightResults;
   return (
     <li className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div
@@ -73,6 +81,20 @@ function MessageBubble({ message }: { message: ChatMessage }) {
         </p>
         {/* Render as text only (no HTML) for safety. */}
         <p className="whitespace-pre-wrap break-words">{message.content}</p>
+        {!isUser && flightResults?.length ? (
+          <div className="mt-3 border-t border-zinc-200 pt-2 dark:border-zinc-700">
+            <MockFlightDataLabel />
+            <ul className="mt-2 space-y-1">
+              {flightResults.map((flight) => (
+                <li key={flight.id} className="break-words">
+                  {flight.flightNumber} · {flight.origin} → {flight.destination} ·{" "}
+                  {flight.departureTime.slice(11, 16)}
+                  {flight.priceLabel ? ` · ${flight.priceLabel}` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {!isUser && message.metadata?.sources?.length ? (
           <div className="mt-3 border-t border-zinc-200 pt-2 dark:border-zinc-700">
             <p className="text-[11px] font-medium uppercase tracking-wide opacity-70">
@@ -122,7 +144,13 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
     setUiState("submitting");
 
     try {
-      const result = await sendMessage(userMessage, controller.signal);
+      // Exclude the current message itself: on retry it is already in the
+      // transcript, and the server appends currentMessage to the history.
+      const priorMessages = messages.filter((message) => message.id !== userMessage.id);
+      const result = await sendMessage(
+        { messages: priorMessages, currentMessage: userMessage },
+        controller.signal,
+      );
       if (controller.signal.aborted) return;
 
       if (result.ok) {
@@ -131,8 +159,17 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
           role: "assistant",
           content: result.content,
           createdAt: new Date().toISOString(),
-          ...(result.sources && result.sources.length > 0
-            ? { metadata: { sources: result.sources } }
+          ...(result.sources?.length || result.flightResults?.length
+            ? {
+                metadata: {
+                  ...(result.sources?.length
+                    ? { sources: result.sources }
+                    : {}),
+                  ...(result.flightResults?.length
+                    ? { flightResults: result.flightResults }
+                    : {}),
+                },
+              }
             : {}),
         };
         setMessages((prev) => [...prev, assistantMessage]);

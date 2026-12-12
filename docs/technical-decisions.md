@@ -61,12 +61,12 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-011 — Chat routing uses explicit orchestration before agent frameworks
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Decision:** Prefer deterministic intent classification and a small server-side orchestrator over tool-only or multi-agent behavior.
 - **Context:** The exercise has a small set of capabilities and should remain easy to test and explain.
 - **Alternatives:** Model-only tool calling; LangGraph or another agent framework.
 - **Rationale:** Explicit routing makes policy, flight, follow-up, unsupported, and provider-failure paths observable.
-- **Consequences:** The implementation must define and test routing fallbacks and may use provider tool calling for parameter extraction only.
+- **Consequences:** The implementation must define and test routing fallbacks and may use provider tool calling for parameter extraction only. Implemented in #19 as deterministic routing (`src/features/assistant/intent.ts`) with no provider tool-calling at all: extraction is catalog-based and flight content is rendered deterministically, so the LLM only formulates general/policy answers. See `docs/ai-orchestration.md`.
 
 ## TD-012 — Single local timezone for relative dates
 
@@ -79,12 +79,12 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-013 — Structured state stays in the chat request
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Decision:** Send only validated bounded transcript and typed current flight-search state as client context.
 - **Context:** The initial exercise does not require durable conversation storage.
 - **Alternatives:** Server-side session state; database-backed conversations.
 - **Rationale:** This matches the current scope and avoids unnecessary infrastructure.
-- **Consequences:** State must be server-owned in meaning and validated in shape; reload persistence is not guaranteed.
+- **Consequences:** State must be server-owned in meaning and validated in shape; reload persistence is not guaranteed. Implemented in #19: flight results ride in validated assistant-message `metadata` (max 20, Zod-checked server-side, assistant turns only trusted); see `docs/ai-orchestration.md` §5.
 
 ## TD-014 — Server chat API endpoint with an isolated LLM provider adapter
 
