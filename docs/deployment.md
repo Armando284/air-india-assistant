@@ -30,7 +30,7 @@ Maintain `.env.example` with placeholder names only. Current required server-sid
 - For Groq, the account observed during verification returned `1000` request and `8000` token limits in rate-limit headers. View the provider's current limits page for the live account because limits can change.
 - Ingestion and `nearText` retrieval share the collection-level `text2vec-weaviate` vectorizer (`1024` dimensions, cosine); neither path supplies explicit vectors or overrides the model.
 - Weaviate Cloud Free allows one collection, 100,000 objects, and up to 2,000 embedding requests/day (free-cluster Weaviate Embeddings limit; Weaviate docs table dated September 2026). Keep ingestion batched and idempotent to stay within the daily limit.
-- Run ingestion before evaluating the deployed RAG workflow.
+- Run `pnpm ingest` before evaluating the deployed RAG workflow, verify the report (3 sources, 18 chunks inserted on a fresh collection), and re-run to confirm idempotency. See `docs/knowledge-ingestion.md`.
 - Verify the production build and server route behavior.
 - Test streaming if enabled and provide a non-streaming fallback.
 - Check cold-start and function-duration constraints.

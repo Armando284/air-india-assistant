@@ -16,10 +16,11 @@ Implemented (foundation/demo baseline):
 - Server-side environment validation with Zod (`src/lib/env.ts`) and `.env.example`.
 - Groq + Weaviate Cloud architecture configuration (zero-budget / no-card required services).
 - Server-side integration health checks (Groq + Weaviate) and a home-page status panel for local verification.
+- Deterministic knowledge ingestion (`pnpm ingest`) over a curated official Air India corpus, with stable chunk IDs, provenance metadata, vectorization via Weaviate Embeddings, and idempotent upserts into the knowledge collection.
 - Visible demo disclosure and mock-data labeling (including temporary sample flight-results preview).
 
 Not implemented yet (tracked in GitHub Issues):
-- Chat UI/API conversation flow, RAG ingestion/retrieval, real flight-search tool/orchestrator wiring, end-to-end user flows, deployment verification.
+- RAG retrieval in the chat path, real flight-search tool/orchestrator wiring, end-to-end user flows, deployment verification.
 
 ## Stack
 
@@ -77,7 +78,10 @@ corepack pnpm exec tsc --noEmit
 corepack pnpm test
 corepack pnpm build
 corepack pnpm dev
+corepack pnpm ingest
 ```
+
+`pnpm ingest` loads `.env` when present, validates the curated corpus in `data/knowledge/`, and idempotently indexes it into `WEAVIATE_COLLECTION`. Re-running with an unchanged corpus performs no embeddings. See `docs/knowledge-ingestion.md` for the corpus, metadata, quota assumptions, and update procedure.
 
 ## Deployment (Vercel)
 
@@ -91,13 +95,16 @@ See `docs/deployment.md` for the deployment checklist.
 ## Repository navigation
 
 - `specs/` — feature requirements and acceptance criteria
-- `docs/` — architecture, decisions, testing, deployment, traceability
+- `docs/` — architecture, decisions, testing, deployment, traceability, and knowledge ingestion
 - `src/` — application code
+- `src/features/knowledge/ingestion/` — normalization, chunking, and ingestion orchestration
+- `scripts/ingest-knowledge.ts` — reproducible ingestion command
+- `data/knowledge/` — curated official policy sources
 - `src/app/api/health/` — server-side integration health endpoint
 
 ## Limitations / trade-offs
 
 - Free-tier services (Groq/Weaviate) have quotas/rate limits and may change.
 - External integration checks depend on valid credentials/network access; failures are reported but not fabricated as success.
-- Current UI is a foundation/status page, not the final chat experience.
+- Chat UI/API exist, but RAG retrieval and flight-search wiring are not yet connected to the chat path.
 - No authentication, persistence, booking, or live airline data. 

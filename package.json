@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "ingest": "tsx --env-file-if-exists=.env scripts/ingest-knowledge.ts",
     "lint": "eslint",
     "test": "vitest run",
     "test:run": "vitest run",
@@ -34,6 +35,7 @@
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.0.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

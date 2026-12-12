@@ -1,0 +1,59 @@
+{
+  "sourceId": "air-india-web-check-in",
+  "url": "https://www.airindia.com/in/en/manage/web-checkin.html",
+  "title": "Web Check-in",
+  "language": "en",
+  "retrievedAt": "2026-12-12",
+  "sections": [
+    {
+      "heading": "Check-in window",
+      "paragraphs": [
+        "Web check-in opens 48 hours before scheduled departure. It closes 2 hours before departure for international flights and 1 hour before departure for domestic flights.",
+        "Web check-in is not available for codeshare flights.",
+        "Up to nine passengers can be checked in at a time using the Air India website or app."
+      ]
+    },
+    {
+      "heading": "Online check-in channels",
+      "paragraphs": [
+        "Online check-in is available on the Air India website and mobile app. AI.g on the website, app, or WhatsApp can be used for domestic check-in.",
+        "Passengers enter the booking reference (PNR) and the last name on the ticket to retrieve the booking, then follow the on-screen steps to confirm details and select a seat. If no seat is selected, a seat is auto-assigned."
+      ]
+    },
+    {
+      "heading": "Boarding pass and confirmation slip",
+      "paragraphs": [
+        "Domestic passengers receive a printable boarding card or a digital boarding pass.",
+        "International passengers receive a confirmation slip after web check-in. A boarding pass is issued only after presenting the confirmation slip at the airport counter and completing document verification.",
+        "A confirmation slip alone cannot be used to board the flight."
+      ]
+    },
+    {
+      "heading": "Eligibility and travel documents",
+      "paragraphs": [
+        "- Passengers with special needs, passengers requiring special assistance, and unaccompanied minors must check in at the airport counter.\n- Infants are booked with adults and do not need to be checked in separately; they are checked in automatically with the adult booking.\n- International travellers need their passport and may need to provide Advance Passenger Information (APIS).\n- Passengers should arrive at the airport at least 3 hours before scheduled departure."
+      ]
+    },
+    {
+      "heading": "Baggage drop",
+      "paragraphs": [
+        "After web check-in, checked baggage must be dropped at Air India's designated baggage drop or check-in counters.",
+        "Domestic passengers travelling within India may use self-baggage drop where available; passengers departing Delhi to Australia may use self-check-in kiosks and self-baggage drops.",
+        "International passengers must visit the airport counter for document verification and baggage drop."
+      ]
+    },
+    {
+      "heading": "Missed check-in and changes",
+      "paragraphs": [
+        "Failure to check in on time may result in not being accepted on the scheduled flight. Depending on the fare rules, this may mean loss of the original fare value, payment of a change fee plus fare difference for a new ticket, or a refund request.",
+        "Online check-in can be undone at the origin airport counter or by calling the nearest Air India centre."
+      ]
+    },
+    {
+      "heading": "Connecting flights",
+      "paragraphs": [
+        "Passengers can check in for multiple flights online. This is not available for international flights numbered AI 010 to AI 399 and AI 900 to AI 999."
+      ]
+    }
+  ]
+}

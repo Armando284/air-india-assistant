@@ -1,0 +1,29 @@
+{
+  "sourceId": "air-india-cabin-baggage-allowance",
+  "url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines/cabin-baggage.html",
+  "title": "Cabin Baggage Allowance",
+  "language": "en",
+  "retrievedAt": "2026-12-12",
+  "sections": [
+    {
+      "heading": "Cabin baggage size and weight limits",
+      "paragraphs": [
+        "| Class of travel | Premium Economy and Economy | First and Business |\n| --- | --- | --- |\n| Maximum weight | 7 kg / 15 lb | 10 kg / 22 lb |",
+        "Maximum size: height 55 cm / 21 in, length 40 cm / 15 in, width 20 cm / 7 in. The total dimensions of the bag must not exceed 115 cm / 45 in.",
+        "- Passengers may carry only one piece of hand baggage in compliance with the Indian security One Hand Baggage Rule (BCAS circular 6/2000 dated 24 February 2000).\n- The one-piece rule applies to all classes and to both domestic and international flights, regardless of Maharaja Club or Star Alliance frequent flyer status.\n- A cabin bag weighing up to 12 kg may be carried only after paying excess hand baggage charges for weight above the free allowance: USD 75 on international flights and INR 3000 on domestic flights.\n- A cabin bag weighing more than 12 kg must be checked in and is subject to excess baggage charges."
+      ]
+    },
+    {
+      "heading": "Personal item allowance",
+      "paragraphs": [
+        "- In addition to one cabin bag, passengers may carry one personal item weighing no more than 3 kg / 6 lb that fits under the seat in front of them.\n- Permitted personal items include a ladies' handbag, purse, or small waist pouch; binoculars, camera, or camera bag; laptop or notebook in a bag; overcoat or wrap; rug or blanket; folding umbrella; medicines required on board; a reasonable amount of reading material; and a small amount of duty-free goods where permitted.\n- The maximum dimensions for these bags are 40 cm / 15 in x 30 cm / 11 in x 20 cm / 7 in. If the item exceeds a total of 90 cm / 35 in, it counts as part of the standard cabin baggage allowance.\n- Passengers travelling with an infant may carry personal and infant cabin items weighing up to a total of 5 kg / 11 lb, including food for the flight, feeding bottles, and a carry-on tote for food and bottles.\n- Passengers requiring assistance may carry a collapsible wheelchair, crutches or braces, and a walking stick."
+      ]
+    },
+    {
+      "heading": "Restricted items",
+      "paragraphs": [
+        "- Power banks cannot be carried in checked baggage and must be carried in cabin baggage only.\n- Lithium battery-powered self-balancing devices are banned in cabin baggage.\n- Samsung Galaxy Note 7 is banned and cannot be carried in either checked or cabin baggage."
+      ]
+    }
+  ]
+}
