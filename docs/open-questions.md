@@ -15,6 +15,10 @@
 
 ## OQ-002 — Concrete Weaviate embedding/vectorizer configuration
 
+- **Status:** Resolved
+- **Resolution:** Use Weaviate Embeddings `text2vec-weaviate` with model `Snowflake/snowflake-arctic-embed-l-v2.0` (1024 dimensions, cosine distance) on the single Weaviate Cloud Free collection. Ingestion and `nearText` retrieval both use this collection-level vectorizer.
+- **Verified:** On 2026-12-11 the free cluster exposed the `text2vec-weaviate` module; inserting sample policy text produced a 1024-dimension vector, and a `nearText` query returned the semantically matching chunk without a separate embedding key or paid embedding service. See TD-004 and TD-005 for operational limits and evidence.
+
 - **Question:** Which Weaviate Embeddings model/configuration (text2vec-weaviate) is available on Weaviate Cloud Free for this project, and what vector dimensions/settings does it produce?
 - **Why it matters:** Ingestion and retrieval must use the same vectorizer/model and compatible collection configuration.
 - **Alternatives:** `Snowflake/snowflake-arctic-embed-l-v2.0`, `Snowflake/snowflake-arctic-embed-m-v1.5` (text2vec-weaviate), or a no-cost local/offline embedding fallback only if integrated embeddings are unavailable.

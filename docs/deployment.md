@@ -17,6 +17,7 @@ The initial deployment target is Vercel. The public deployment must use server-s
   - `WEAVIATE_COLLECTION`
 - Optional: `GROQ_HEALTHCHECK_MODEL` (server-side only) for the `/` status panel and `/api/health`.
 - Groq compatibility is verified for `openai/gpt-oss-20b` with `ai@7.1.2` and `@ai-sdk/groq@4.0.92`.
+- Weaviate Embeddings is verified on the free cluster using `text2vec-weaviate` with `Snowflake/snowflake-arctic-embed-l-v2.0` (1024 dimensions, cosine distance). No separate embedding API key or environment variable is required; vectorization runs through the authenticated cluster connection.
 
 ## Environment
 
@@ -27,7 +28,8 @@ Maintain `.env.example` with placeholder names only. Current required server-sid
 - Document the exact Groq model and Weaviate vectorizer/model configuration.
 - Confirm Groq and Weaviate Cloud Free current free-tier limits (no card/payment method required for required services).
 - For Groq, the account observed during verification returned `1000` request and `8000` token limits in rate-limit headers. View the provider's current limits page for the live account because limits can change.
-- Confirm vector dimensions/vectorizer settings and Weaviate collection configuration match ingestion and query.
+- Ingestion and `nearText` retrieval share the collection-level `text2vec-weaviate` vectorizer (`1024` dimensions, cosine); neither path supplies explicit vectors or overrides the model.
+- Weaviate Cloud Free allows one collection, 100,000 objects, and up to 2,000 embedding requests/day (free-cluster Weaviate Embeddings limit; Weaviate docs table dated September 2026). Keep ingestion batched and idempotent to stay within the daily limit.
 - Run ingestion before evaluating the deployed RAG workflow.
 - Verify the production build and server route behavior.
 - Test streaming if enabled and provide a non-streaming fallback.
