@@ -70,12 +70,12 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-012 — Single local timezone for relative dates
 
-- **Status:** Open
-- **Decision:** Select and document a timezone for interpreting relative flight dates before implementation.
+- **Status:** Accepted
+- **Decision:** Use the fixed demo timezone `Asia/Kolkata` (UTC+05:30) to interpret relative flight dates. Supported expressions: `today`, `tomorrow`, `day after tomorrow`, and bare weekday names (next such weekday strictly after today). `next <weekday>` / `this <weekday>` are ambiguous and require clarification.
 - **Context:** A request on a date near midnight must not produce different behavior in the UI and server.
 - **Alternatives:** Fixed demo timezone; visitor timezone supplied in the request; server timezone.
 - **Rationale:** Deterministic tests require an explicit date-at-request policy.
-- **Consequences:** The accepted policy must be reflected in schemas, tests, and UI copy.
+- **Consequences:** The accepted policy must be reflected in schemas, tests, and UI copy. Implemented in `src/features/flights/demo-dates.ts` (#18); see `docs/flight-search.md` §3.
 
 ## TD-013 — Structured state stays in the chat request
 
@@ -97,12 +97,12 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-006 — Deterministic mock flight data
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Decision:** Use a small version-controlled mock dataset for flight search.
 - **Context:** The exercise explicitly states mock data is acceptable.
 - **Alternatives:** Amadeus, AviationStack, other live APIs.
 - **Rationale:** Predictable behavior, no API approval or quota dependency, easy automated testing.
-- **Consequences:** Results must be labeled as demo/sample data. The app must not imply real-time availability or booking capability.
+- **Consequences:** Results must be labeled as demo/sample data. The app must not imply real-time availability or booking capability. Implemented in `src/features/flights/mock-flights.ts` (#18) with day-offset templates materialized deterministically per request date; see `docs/flight-search.md` §4.
 
 ## TD-007 — Client-held conversation history
 
@@ -152,7 +152,7 @@ Replace **Proposed** with **Accepted** once the choice is implemented and verifi
 | TD-003 | Groq via `@ai-sdk/groq@4.0.92`, model `openai/gpt-oss-20b` | Accepted | Authenticated models/completion test |
 | TD-004 | Weaviate Cloud Free (`us-east-1`, 1 collection, 100k objects) | Accepted | Live cluster probe + Weaviate free-tier docs |
 | TD-005 | `text2vec-weaviate`, `Snowflake/snowflake-arctic-embed-l-v2.0`, 1024 dims, cosine | Accepted | Live sample embed (1024 dims) + `nearText` parity probe |
-| TD-006 | TBD | Proposed | Flight fixtures and tests |
+| TD-006 | Mock fixtures in `src/features/flights/mock-flights.ts` (25 templates, 9 routes) | Accepted | Flight search unit tests (#18) |
 | TD-007 | TBD | Proposed | Conversation state implementation |
 | TD-008 | TBD | Proposed | Orchestrator implementation |
 | TD-009 | TBD | Proposed | Test configuration |

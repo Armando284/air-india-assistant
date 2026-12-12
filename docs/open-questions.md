@@ -28,6 +28,10 @@
 
 ## OQ-003 — Relative-date timezone
 
+- **Status:** Resolved
+- **Resolution:** Fixed demo timezone `Asia/Kolkata` (UTC+05:30, no DST) for all relative flight dates (TD-012). Supported expressions: `today`, `tomorrow`, `day after tomorrow`, and bare weekday names (next such weekday strictly after today). `next <weekday>` / `this <weekday>` are ambiguous and require clarification; dates are never silently substituted.
+- **Verified:** Unit tests with injected clocks, including a near-midnight-UTC case proving the IST calendar date is used. See `docs/flight-search.md` §3.
+
 - **Question:** What timezone policy should interpret "tomorrow" and "next Friday"?
 - **Why it matters:** Relative dates can change across midnight and across deployment regions.
 - **Alternatives:** Fixed demo timezone, request-supplied timezone, or server timezone.

@@ -68,6 +68,7 @@ A separate command/script. It is not invoked for every chat message. It reads cu
 
 ### 2.6 Flight search
 A deterministic function over version-controlled mock data. It validates route/date input, filters matching flights, and returns typed structured results. It does not book tickets.
+- Implemented as a domain layer in `src/features/flights/`: airport catalog, Zod-validated fixtures, demo-timezone date resolution (TD-012), validation with typed issues, departure-time sorting, honest zero results, and a structured follow-up resolver. Chat-path wiring belongs to the orchestrator (#19). See `docs/flight-search.md`.
 
 ## 3. Suggested project layout
 
