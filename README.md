@@ -20,10 +20,10 @@ Implemented (foundation/demo baseline):
 - Grounded RAG retrieval in the chat path: policy questions retrieve evidence from Weaviate, answers preserve source qualifiers, weak evidence returns honest no-answer guidance, retrieved text is treated as untrusted data, and server-verified source links are shown with the answer. See `docs/rag-retrieval.md`.
 - Mock flight search domain layer: documented airport catalog (IATA/city resolution), deterministic version-controlled fixtures, Zod-validated search input, Asia/Kolkata relative-date policy, departure-time sorting, honest zero results, and mock-data labeling. See `docs/flight-search.md`.
 - Server-side AI orchestrator in the chat path: deterministic intent routing (policy → RAG, flight search → mock search with clarification for missing parameters, follow-ups → structured conversation state, booking actions → in-scope redirect, general → LLM), controlled error categories, and correlation-id logging. See `docs/ai-orchestration.md`.
-- Visible demo disclosure and mock-data labeling (including temporary sample flight-results preview).
+- Visible demo disclosure and mock-data labeling, including labels on rendered mock flight results.
 
 Not implemented yet (tracked in GitHub Issues):
-- End-to-end user-flow verification and deployment verification.
+- Public deployment verification (production build, Vercel deploy, and smoke test against the deployed URL) in #25.
 
 ## Stack
 
@@ -90,7 +90,7 @@ corepack pnpm ingest
 
 1. Import the GitHub repository into Vercel.
 2. Configure the same server-side environment variables in Vercel Project Settings (no `NEXT_PUBLIC_` secrets).
-3. Deploy and run smoke checks (`/`, `/api/health`, and future chat flows).
+3. Deploy and run smoke checks (`/`, `/api/health`, and the chat flows).
 4. Confirm Groq/Weaviate free-tier limits, model/vectorizer availability, and that no secrets appear in client bundles/logs.
 
 See `docs/deployment.md` for the deployment checklist.
@@ -109,5 +109,5 @@ See `docs/deployment.md` for the deployment checklist.
 
 - Free-tier services (Groq/Weaviate) have quotas/rate limits and may change.
 - External integration checks depend on valid credentials/network access; failures are reported but not fabricated as success.
-- Chat UI/API exist with grounded RAG retrieval for policy questions; flight-search wiring is not yet connected to the chat path.
-- No authentication, persistence, booking, or live airline data. 
+- Chat UI/API are wired end-to-end: grounded RAG retrieval for policy questions, deterministic mock flight search with clarification prompts, and structured follow-up resolution within a conversation.
+- No authentication, persistence, booking, or live airline data.

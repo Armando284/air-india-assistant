@@ -12,7 +12,8 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-001 — Next.js App Router and TypeScript
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Decision evidence:** Implemented as the project foundation in #1; the app uses the App Router under `src/app/` with strict TypeScript, and `pnpm lint`, `tsc --noEmit`, and `pnpm build` pass.
 - **Decision:** Use Next.js App Router with strict TypeScript.
 - **Context:** The exercise requires a deployed web chat application with server-side LLM and retrieval integration.
 - **Alternatives:** React + separate API, Vue, Python web framework.
@@ -93,7 +94,7 @@ This is the decision log for the exercise. Update entries when implementation ch
 - **Context:** The chat shell needs a real assistant response while keeping credentials, the system prompt, and error handling server-side.
 - **Alternatives:** A `"use server"` action calling the adapter directly (skips the documented HTTP boundary); provider SDK used inline in the route (couples the route to one provider).
 - **Rationale:** An explicit adapter keeps the provider swappable and testable; a real HTTP endpoint is the boundary the later orchestrator (issue #19) will extend with RAG and flight routing.
-- **Consequences:** The endpoint returns the general response path only until routing lands. Errors map to controlled categories (400/503/500) with a correlation id. Server configuration is validated before generation. Multi-turn history is not yet forwarded by the client connector; it will be added with the orchestrator.
+- **Consequences:** Errors map to controlled categories (400/503/500) with a correlation id. Server configuration is validated before generation. The client connector now forwards the bounded multi-turn transcript, and the orchestrator (#19) extends the route with RAG and flight routing.
 
 ## TD-006 — Deterministic mock flight data
 
@@ -106,16 +107,18 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-007 — Client-held conversation history
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Decision evidence:** Implemented in #27 and #23: the client connector forwards the bounded transcript to `POST /api/chat`, and the server validates roles/shape and rejects history above 50 messages (`src/app/api/chat/route.ts`, `src/features/chat/types.ts`), with unit and integration coverage.
 - **Decision:** Keep conversation history in client session state and send bounded context to the server for each turn.
 - **Context:** Multi-turn context is required, but accounts and durable storage are not.
 - **Alternatives:** Database-backed conversation persistence; browser storage.
 - **Rationale:** Meets the requirement with minimal infrastructure and avoids collecting user data.
-- **Consequences:** History is not guaranteed to survive reloads or device changes. The server must validate and bound client-supplied history.
+- **Consequences:** History is not guaranteed to survive reloads or device changes (reload persistence is not advertised). The server validates and bounds client-supplied history.
 
 ## TD-008 — Explicit routing before adding an agent framework
 
-- **Status:** Proposed
+- **Status:** Superseded by TD-011
+- **Superseded by:** TD-011 records the accepted orchestration decision and its implementation.
 - **Decision:** Use a small explicit orchestrator with policy retrieval and flight-search paths. Use model tool-calling only where it improves the implementation.
 - **Context:** The exercise has a limited number of well-defined capabilities.
 - **Alternatives:** LangChain, LangGraph, KaibanJS, multi-agent architecture.
@@ -124,7 +127,8 @@ This is the decision log for the exercise. Update entries when implementation ch
 
 ## TD-009 — Vitest for automated tests
 
-- **Status:** Proposed
+- **Status:** Accepted
+- **Decision evidence:** Unit, integration, component, and route-level tests are configured with Vitest and Testing Library and run via `pnpm test`; see `docs/testing-strategy.md`.
 - **Decision:** Use Vitest for unit and focused integration tests.
 - **Context:** Core logic includes schemas, routing, date parsing, retrieval behavior, and fixture search.
 - **Alternatives:** Jest, Node test runner.
@@ -147,14 +151,17 @@ Replace **Proposed** with **Accepted** once the choice is implemented and verifi
 
 | Decision | Final implementation / version | Status | Evidence |
 |---|---|---|---|
-| TD-001 | TBD | Proposed | `package.json`, app structure |
+| TD-001 | Next.js App Router + strict TypeScript | Accepted | `package.json`, `src/app/`, `tsc --noEmit`, and `pnpm build` |
 | TD-002 | `ai@7.1.2` + `@ai-sdk/groq@4.0.92` | Accepted | Live `generateText` compatibility test |
 | TD-003 | Groq via `@ai-sdk/groq@4.0.92`, model `openai/gpt-oss-20b` | Accepted | Authenticated models/completion test |
 | TD-004 | Weaviate Cloud Free (`us-east-1`, 1 collection, 100k objects) | Accepted | Live cluster probe + Weaviate free-tier docs |
 | TD-005 | `text2vec-weaviate`, `Snowflake/snowflake-arctic-embed-l-v2.0`, 1024 dims, cosine | Accepted | Live sample embed (1024 dims) + `nearText` parity probe |
 | TD-006 | Mock fixtures in `src/features/flights/mock-flights.ts` (25 templates, 9 routes) | Accepted | Flight search unit tests (#18) |
-| TD-007 | TBD | Proposed | Conversation state implementation |
-| TD-008 | TBD | Proposed | Orchestrator implementation |
-| TD-009 | TBD | Proposed | Test configuration |
+| TD-007 | Bounded client-held transcript; server rejects history above 50 messages | Accepted | `src/app/api/chat/route.ts`, `src/features/chat/types.ts`, route tests (#20, #23, #27) |
+| TD-008 | Superseded by TD-011 | Superseded | TD-011 implementation record |
+| TD-009 | Vitest + Testing Library | Accepted | Test configuration and `docs/testing-strategy.md` |
 | TD-010 | No auth / no booking | Accepted | Scope and UI disclosure |
+| TD-011 | Deterministic server-side orchestrator (no agent framework) | Accepted | `src/features/assistant/intent.ts`, `docs/ai-orchestration.md`, orchestrator tests (#19) |
+| TD-012 | Fixed `Asia/Kolkata` relative-date policy | Accepted | `src/features/flights/demo-dates.ts`, date tests (#18) |
+| TD-013 | Bounded transcript + typed flight state in the chat request | Accepted | `src/features/assistant/orchestrator.ts`, `docs/ai-orchestration.md` §5 (#19) |
 | TD-014 | `POST /api/chat` + `src/lib/ai/model.ts` (Groq `openai/gpt-oss-20b`) | Accepted | Route/adapter unit tests, production build, `/api/chat` registered as dynamic |
