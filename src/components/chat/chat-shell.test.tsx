@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChatShell } from "./chat-shell";
@@ -54,6 +54,69 @@ describe("ChatShell", () => {
       resolveResponse?.({ ok: true, content: "Safe response" });
     });
     expect(screen.getByText("Safe response")).toBeTruthy();
+  });
+
+  it("renders assistant Markdown safely and keeps unsafe links inert", async () => {
+    const content = [
+      "**Cabin allowance**",
+      "",
+      "| Class | Weight |",
+      "| --- | --- |",
+      "| Economy | 7 kg |",
+      "",
+      "<script>alert(1)</script>",
+      "",
+      "[unsafe](javascript:alert(1)) [official](https://www.airindia.com/)",
+    ].join("\n");
+    render(
+      <ChatShell sendMessage={async () => ({ ok: true, content })} />,
+    );
+    const textarea = screen.getByLabelText("Message") as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: "Baggage?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const transcript = screen.getByRole("list", {
+      name: "Conversation transcript",
+    });
+    expect(transcript.querySelector("strong")?.textContent).toBe(
+      "Cabin allowance",
+    );
+    expect(transcript.textContent).not.toContain("**Cabin allowance**");
+    expect(within(transcript).getByRole("table")).toBeTruthy();
+    expect(
+      transcript.querySelector("table")?.parentElement?.className,
+    ).toContain("overflow-x-auto");
+    expect(transcript.querySelector("script")).toBeNull();
+    expect(transcript.querySelector('a[href^="javascript"]')).toBeNull();
+
+    const official = within(transcript).getByRole("link", { name: "official" });
+    expect(official.getAttribute("target")).toBe("_blank");
+    expect(official.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("keeps user messages as plain text", async () => {
+    render(
+      <ChatShell
+        sendMessage={async () => ({ ok: true, content: "ok" })}
+      />,
+    );
+    const content = "**not bold** and <b>tag</b>";
+    const textarea = screen.getByLabelText("Message") as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: content } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const transcript = screen.getByRole("list", {
+      name: "Conversation transcript",
+    });
+    expect(within(transcript).getByText(content)).toBeTruthy();
+    expect(transcript.querySelector("strong")).toBeNull();
+    expect(transcript.querySelector("b")).toBeNull();
   });
 
   it("submits on Enter and does not submit on Shift+Enter", async () => {

@@ -33,7 +33,7 @@ Component tests render the chat UI in isolation (jsdom) with a mocked sendMessag
 - Duplicate-submit prevention while a request is pending.
 - Loading, error, and retry states (provider-unavailable and generic failure with retry).
 - New-chat confirmation behavior (confirm before clearing; cancel restores).
-- Safe message rendering (no dangerous HTML).
+- Safe message rendering: assistant Markdown (emphasis, lists, tables, links), no executable HTML, unsafe links inert, and plain-text user messages.
 - Accessible labels and visible focus indicators for all controls.
 - Homepage composition: chat plus exactly one demo disclosure, with no development panels and no provider health checks.
 

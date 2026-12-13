@@ -143,6 +143,16 @@ This is the decision log for the exercise. Update entries when implementation ch
 - **Rationale:** Keep effort focused on the evaluated chat, LLM, RAG, flight-search, and documentation requirements.
 - **Consequences:** The demo must clearly disclose its limitations.
 
+## TD-015 — Safe assistant Markdown rendering
+
+- **Status:** Accepted
+- **Decision evidence:** Implemented in #55 (`src/components/chat/chat-shell.tsx`); component tests cover emphasis, lists, tables, raw HTML, and unsafe links, and the production build was verified in the browser at 375 px, 768 px, and 1440 px.
+- **Decision:** Render assistant messages with `react-markdown` and `remark-gfm`, an allowlist of Markdown elements, and an `http`/`https`-only URL transform. Raw HTML is never parsed as HTML; user messages remain plain text.
+- **Context:** The model returns Markdown (including tables), and rendering it as raw text made answers hard to read. The renderer must not introduce an HTML injection path.
+- **Alternatives:** Prompt the model to emit plain text only; write a custom Markdown renderer; use `dangerouslySetInnerHTML` with a sanitizer.
+- **Rationale:** `react-markdown` produces React elements rather than HTML, supports GFM tables, and allows explicit element and URL restrictions. Prompt-only constraints are not reliably enforceable.
+- **Consequences:** Adds `react-markdown` and `remark-gfm` (93 transitive packages) to the client bundle. Wide tables scroll inside the message bubble instead of the page. Reassess the dependency if rendering needs grow beyond text/Markdown.
+
 ---
 
 ## Implementation record
@@ -165,3 +175,4 @@ Replace **Proposed** with **Accepted** once the choice is implemented and verifi
 | TD-012 | Fixed `Asia/Kolkata` relative-date policy | Accepted | `src/features/flights/demo-dates.ts`, date tests (#18) |
 | TD-013 | Bounded transcript + typed flight state in the chat request | Accepted | `src/features/assistant/orchestrator.ts`, `docs/ai-orchestration.md` §5 (#19) |
 | TD-014 | `POST /api/chat` + `src/lib/ai/model.ts` (Groq `openai/gpt-oss-20b`) | Accepted | Route/adapter unit tests, production build, `/api/chat` registered as dynamic |
+| TD-015 | `react-markdown` + `remark-gfm` with element allowlist and http(s)-only URLs | Accepted | `chat-shell` component tests; browser check at 375/768/1440 px (#55) |
