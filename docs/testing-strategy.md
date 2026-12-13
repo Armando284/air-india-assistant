@@ -1,9 +1,5 @@
 # Testing Strategy
 
-## Test levels
-
-- **End-to-end tests:** One policy question, one flight search, one follow-up, one unsupported request, and one provider-unavailable scenario.
-
 ## Unit tests
 
 Unit tests target the core business logic with deterministic, provider-mocked fixtures (no live LLM or vector data). They cover:
@@ -39,6 +35,16 @@ Component tests render the chat UI in isolation (jsdom) with a mocked sendMessag
 - New-chat confirmation behavior (confirm before clearing; cancel restores).
 - Safe message rendering (no dangerous HTML).
 - Accessible labels and visible focus indicators for all controls.
+
+## End-to-end tests
+
+End-to-end tests drive the critical user workflows through the chat API route with deterministic, provider-mocked fixtures (no live LLM or vector data). They cover:
+
+- A policy question (with retrieved sources or honest no-answer guidance).
+- A fixture flight search with clearly labeled mock results.
+- A follow-up that resolves a structured result.
+- An unsupported request handled within the assistant's scope.
+- A provider-unavailable scenario that remains safe and understandable.
 
 ## Deterministic fixtures
 
