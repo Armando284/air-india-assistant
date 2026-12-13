@@ -35,6 +35,7 @@ Component tests render the chat UI in isolation (jsdom) with a mocked sendMessag
 - New-chat confirmation behavior (confirm before clearing; cancel restores).
 - Safe message rendering (no dangerous HTML).
 - Accessible labels and visible focus indicators for all controls.
+- Homepage composition: chat plus exactly one demo disclosure, with no development panels and no provider health checks.
 
 ## End-to-end tests
 

@@ -50,7 +50,7 @@ Relative dates resolve in the fixed demo timezone **Asia/Kolkata** (UTC+05:30, n
 
 Templates use a **day offset relative to today in the demo timezone** instead of fixed calendar dates, so "tomorrow" searches keep returning results whenever the demo is evaluated; materialization is deterministic for a given request time. Fixed dates would silently go stale.
 
-`searchFlights(query, now)` materializes templates, filters by exact resolved route and ISO date, and sorts by departure time (flight number breaks ties). No match returns an empty array — callers must present that honestly and never substitute other dates/routes. Every result is mapped through the shared `flightResultSchema` with `isMockData: true`, and the UI labels results as sample data (see `src/components/mock-flight-results-preview.test.tsx`).
+`searchFlights(query, now)` materializes templates, filters by exact resolved route and ISO date, and sorts by departure time (flight number breaks ties). No match returns an empty array — callers must present that honestly and never substitute other dates/routes. Every result is mapped through the shared `flightResultSchema` with `isMockData: true`, and the UI labels results as sample data (see `src/components/chat/chat-shell.test.tsx`).
 
 All fixture times are expressed with the fixed `+05:30` demo offset. This is a documented demo simplification; per-airport operational timezones are out of scope for mock data.
 

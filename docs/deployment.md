@@ -15,7 +15,7 @@ The initial deployment target is Vercel. The public deployment must use server-s
   - `WEAVIATE_URL`
   - `WEAVIATE_API_KEY`
   - `WEAVIATE_COLLECTION`
-- Optional: `GROQ_HEALTHCHECK_MODEL` (server-side only) for the `/` status panel and `/api/health`.
+- Optional: `GROQ_HEALTHCHECK_MODEL` (server-side only) for the local `/dev/integrations` diagnostics panel and `/api/health`. The dev panel is gated off in production builds.
 - Groq compatibility is verified for `openai/gpt-oss-20b` with `ai@7.1.2` and `@ai-sdk/groq@4.0.92`.
 - Weaviate Embeddings is verified on the free cluster using `text2vec-weaviate` with `Snowflake/snowflake-arctic-embed-l-v2.0` (1024 dimensions, cosine distance). No separate embedding API key or environment variable is required; vectorization runs through the authenticated cluster connection.
 

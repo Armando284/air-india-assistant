@@ -15,7 +15,7 @@ Implemented (foundation/demo baseline):
 - Next.js App Router + TypeScript strict project setup (`pnpm`, lint, typecheck, Vitest, production build).
 - Server-side environment validation with Zod (`src/lib/env.ts`) and `.env.example`.
 - Groq + Weaviate Cloud architecture configuration (zero-budget / no-card required services).
-- Server-side integration health checks (Groq + Weaviate) and a home-page status panel for local verification.
+- Server-side integration health checks (Groq + Weaviate) via `/api/health` and a local-only `/dev/integrations` panel for development verification.
 - Deterministic knowledge ingestion (`pnpm ingest`) over a curated official Air India corpus, with stable chunk IDs, provenance metadata, vectorization via Weaviate Embeddings, and idempotent upserts into the knowledge collection.
 - Grounded RAG retrieval in the chat path: policy questions retrieve evidence from Weaviate, answers preserve source qualifiers, weak evidence returns honest no-answer guidance, retrieved text is treated as untrusted data, and server-verified source links are shown with the answer. See `docs/rag-retrieval.md`.
 - Mock flight search domain layer: documented airport catalog (IATA/city resolution), deterministic version-controlled fixtures, Zod-validated search input, Asia/Kolkata relative-date policy, departure-time sorting, honest zero results, and mock-data labeling. See `docs/flight-search.md`.
@@ -68,7 +68,7 @@ Fill `.env` with valid server-side values (do not commit secrets). Required vari
 ```bash
 corepack pnpm dev
 ```
-Open `http://localhost:3000`. The home page shows a server-side Groq/Weaviate integration status panel (refresh to re-run checks).
+Open `http://localhost:3000`. The home page is chat-first; local integration diagnostics are available at `http://localhost:3000/dev/integrations` (gated off in production builds, where it returns 404).
 
 Optional:
 - `GROQ_HEALTHCHECK_MODEL` — override the Groq model used by the health check.
