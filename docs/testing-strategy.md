@@ -2,7 +2,6 @@
 
 ## Test levels
 
-- **Integration tests:** Chat API validation, flight search followed by a follow-up, policy retrieval followed by grounded generation, provider failures, Weaviate failures, and ingestion idempotency.
 - **Component tests:** Composer behavior, duplicate-submit prevention, loading/error/retry states, new-chat confirmation, and safe message rendering.
 - **End-to-end tests:** One policy question, one flight search, one follow-up, one unsupported request, and one provider-unavailable scenario.
 
@@ -19,6 +18,17 @@ Unit tests target the core business logic with deterministic, provider-mocked fi
 - Conversation context truncation: the exact 50-message history bound (51 or more messages are rejected).
 - Routing decisions: policy, flight search, follow-up, unsupported, and general intents.
 - Error mapping: orchestrator, model, and route error kinds mapped to controlled categories and HTTP status codes.
+
+## Integration tests
+
+Integration tests exercise interactions between application services through their real boundaries with deterministic, provider-mocked fixtures (no live LLM or vector data). They cover:
+
+- Chat API endpoint with mocked LLM provider (policy retrieval + grounded generation, provider failures).
+- Flight search followed by a follow-up question.
+- Policy retrieval + grounded generation.
+- Provider failures (LLM unavailable, rate-limited).
+- Weaviate failures and unavailability.
+- Ingestion idempotency (re-run produces no duplicates).
 
 ## Deterministic fixtures
 
