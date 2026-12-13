@@ -6,17 +6,28 @@ export function DemoDisclosure() {
   return (
     <section
       aria-label="Demo disclosure"
-      className="w-full max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100"
+      className="flex w-full items-start gap-3 rounded-xl border border-line bg-paper-raised/70 px-4 py-3"
     >
-      <p className="text-sm font-semibold">{DISCLOSURE_TITLE}</p>
-      <p className="mt-1 text-sm leading-6">{DISCLOSURE_TEXT}</p>
+      <span
+        aria-hidden="true"
+        className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-brass-soft font-mono text-[10px] font-semibold text-brass-strong"
+      >
+        i
+      </span>
+      <div className="min-w-0">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-brass-strong">
+          {DISCLOSURE_TITLE}
+        </p>
+        <p className="mt-1 text-[13px] leading-6 text-ink-soft">{DISCLOSURE_TEXT}</p>
+      </div>
     </section>
   );
 }
 
 export function MockFlightDataLabel() {
   return (
-    <p className="inline-flex rounded-md bg-zinc-100 px-2 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+    <p className="inline-flex items-center gap-1.5 rounded-md border border-brass-soft/70 bg-paper-sunken px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-brass-strong">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-brass" />
       Sample data only — not live availability or pricing
     </p>
   );

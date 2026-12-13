@@ -1,28 +1,133 @@
 @import "tailwindcss";
 
+/*
+ * Air India Assistant — warm concierge design system.
+ *
+ * Semantic tokens flip under prefers-color-scheme so components never need
+ * `dark:` variants. Light is warm ivory "paper"; dark is a low-lit "night
+ * cabin". Vermillion is reserved for action, active state, and status;
+ * brass hairlines provide structure.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #f3ede1;
+  --paper-raised: #faf6ed;
+  --paper-sunken: #e9e0ce;
+  --ink: #1b1916;
+  --ink-soft: #423d34;
+  --ink-muted: #6e6656;
+  --line: #d7ccb6;
+  --line-strong: #bfb08f;
+  --brass: #96773f;
+  --brass-soft: #c7b184;
+  --brass-strong: #6f5427;
+  --vermillion: #b93a24;
+  --vermillion-strong: #972c19;
+  --on-vermillion: #fbf6ec;
+  --success: #2e6a4e;
+  --warn: #8a5a12;
+  --danger: #9e3226;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #141210;
+    --paper-raised: #1c1915;
+    --paper-sunken: #0f0d0b;
+    --ink: #ede5d6;
+    --ink-soft: #cfc6b5;
+    --ink-muted: #9a9182;
+    --line: #38322a;
+    --line-strong: #4b4336;
+    --brass: #c8a96c;
+    --brass-soft: #6e5b36;
+    --brass-strong: #d8bb80;
+    --vermillion: #d9644b;
+    --vermillion-strong: #b93a24;
+    --on-vermillion: #1a120f;
+    --success: #6fae8b;
+    --warn: #d0a45c;
+    --danger: #e08a7d;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunken: var(--paper-sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brass: var(--brass);
+  --color-brass-soft: var(--brass-soft);
+  --color-brass-strong: var(--brass-strong);
+  --color-vermillion: var(--vermillion);
+  --color-vermillion-strong: var(--vermillion-strong);
+  --color-on-vermillion: var(--on-vermillion);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Enables `reduce-motion:` utilities instead of a global transition kill. */
+@custom-variant reduce-motion (@media (prefers-reduced-motion: reduce));
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+      "Segoe UI", sans-serif;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--vermillion);
+    color: var(--on-vermillion);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes route-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

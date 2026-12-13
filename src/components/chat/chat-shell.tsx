@@ -9,6 +9,7 @@ import type {
   ChatMessage,
   ChatSourceReference,
   FlightResult,
+  FlightResultStatus,
 } from "@/features/chat/types";
 
 const SUGGESTED_PROMPTS = [
@@ -16,6 +17,29 @@ const SUGGESTED_PROMPTS = [
   "Find flights from Delhi to Mumbai tomorrow.",
   "What documents do I need for international travel?",
 ] as const;
+
+const BUTTON_BASE =
+  "inline-flex items-center justify-center gap-2 font-medium transition-colors duration-200 ease-out-soft reduce-motion:hover:bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+
+const FLIGHT_STATUS_LABEL: Record<FlightResultStatus, string> = {
+  scheduled: "Scheduled",
+  delayed: "Delayed",
+  cancelled: "Cancelled",
+  boarding: "Boarding",
+  departed: "Departed",
+  arrived: "Arrived",
+  unknown: "Status unknown",
+};
+
+const FLIGHT_STATUS_DOT: Record<FlightResultStatus, string> = {
+  scheduled: "bg-brass",
+  delayed: "bg-warn",
+  cancelled: "bg-danger",
+  boarding: "bg-success",
+  departed: "bg-ink-muted",
+  arrived: "bg-success",
+  unknown: "bg-line-strong",
+};
 
 type UiState =
   | "empty"
@@ -112,84 +136,174 @@ const markdownComponents: Components = {
   },
   table({ children }) {
     return (
-      <div className="my-2 w-full overflow-x-auto [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_td]:border [&_td]:border-zinc-200 [&_td]:px-2 [&_td]:py-1 [&_td]:align-top [&_th]:border [&_th]:border-zinc-200 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold dark:[&_td]:border-zinc-700 dark:[&_th]:border-zinc-700">
+      <div className="my-3 w-full overflow-x-auto rounded-lg border border-line [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_td]:border-t [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_th]:border-b [&_th]:border-line [&_th]:bg-paper-sunken [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:align-top [&_th]:font-mono [&_th]:text-[10px] [&_th]:uppercase [&_th]:tracking-[0.12em] [&_th]:text-ink-muted">
         <table>{children}</table>
       </div>
     );
   },
 };
 
+function SourceList({ sources }: { sources: readonly ChatSourceReference[] }) {
+  return (
+    <div className="mt-4 border-t border-line pt-3">
+      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
+        Sources
+      </p>
+      <ul className="mt-2 space-y-1.5">
+        {sources.map((source) => (
+          <li key={source.url}>
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-baseline gap-1.5 text-sm text-vermillion underline decoration-vermillion/40 underline-offset-2 transition-colors duration-200 ease-out-soft hover:text-vermillion-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              {source.title}
+              <span
+                aria-hidden="true"
+                className="text-[0.7em] transition-transform duration-200 ease-out-soft group-hover:-translate-y-0.5"
+              >
+                ↗
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function FlightDepartures({ flights }: { flights: readonly FlightResult[] }) {
+  return (
+    <div className="mt-4 rounded-xl border border-line bg-paper px-3.5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-brass-strong">
+          Departures
+        </p>
+        <MockFlightDataLabel />
+      </div>
+      <ul className="mt-2 divide-y divide-line">
+        {flights.map((flight) => (
+          <li
+            key={flight.id}
+            className="flex items-center justify-between gap-3 py-2"
+          >
+            <span className="min-w-0 break-words font-mono text-[11px] tracking-tight text-ink-soft">
+              {flight.flightNumber} · {flight.origin} → {flight.destination} ·{" "}
+              {flight.departureTime.slice(11, 16)}
+              {flight.priceLabel ? ` · ${flight.priceLabel}` : ""}
+            </span>
+            <span
+              aria-hidden="true"
+              title={FLIGHT_STATUS_LABEL[flight.status]}
+              className={`size-2 shrink-0 rounded-full ${FLIGHT_STATUS_DOT[flight.status]}`}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+        {flights.length} sample {flights.length === 1 ? "flight" : "flights"}
+      </p>
+    </div>
+  );
+}
+
 function MessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
   const flightResults = message.metadata?.flightResults;
+  const sources = message.metadata?.sources;
+
+  if (isUser) {
+    return (
+      <li className="flex justify-end motion-safe:animate-[reveal-up_.45s_ease-out_both]">
+        <div className="max-w-[85%] rounded-xl border border-line bg-ink px-4 py-3 text-paper shadow-[0_1px_0_rgba(0,0,0,0.04)]">
+          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-paper/70">
+            You
+          </p>
+          <p className="whitespace-pre-wrap break-words text-sm leading-6">
+            {message.content}
+          </p>
+        </div>
+      </li>
+    );
+  }
+
   return (
-    <li className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
-      <div
-        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 ${
-          isUser
-            ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-            : "border border-zinc-200 bg-white text-zinc-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200"
-        }`}
-      >
-        <p className="mb-1 text-[11px] font-medium uppercase tracking-wide opacity-70">
-          {isUser ? "You" : "Assistant"}
-        </p>
-        {isUser ? (
-          <p className="whitespace-pre-wrap break-words">{message.content}</p>
-        ) : (
-          <div className="space-y-2 break-words text-sm leading-6 [&_a]:font-medium [&_a]:text-sky-700 [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:border-zinc-300 [&_blockquote]:pl-3 [&_blockquote]:text-zinc-600 [&_code]:rounded [&_code]:bg-zinc-100 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[0.85em] [&_h1]:mt-3 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-2 [&_h3]:text-sm [&_h3]:font-semibold [&_h4]:mt-2 [&_h4]:text-sm [&_h4]:font-semibold [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-zinc-100 [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 dark:[&_a]:text-sky-300 dark:[&_blockquote]:border-zinc-700 dark:[&_blockquote]:text-zinc-400 dark:[&_code]:bg-zinc-900 dark:[&_pre]:bg-zinc-900">
-            <Markdown
-              remarkPlugins={remarkPlugins}
-              allowedElements={allowedMarkdownElements}
-              urlTransform={safeMarkdownUrl}
-              components={markdownComponents}
-            >
-              {message.content}
-            </Markdown>
-          </div>
-        )}
-        {!isUser && flightResults?.length ? (
-          <div className="mt-3 border-t border-zinc-200 pt-2 dark:border-zinc-700">
-            <MockFlightDataLabel />
-            <ul className="mt-2 space-y-1">
-              {flightResults.map((flight) => (
-                <li key={flight.id} className="break-words">
-                  {flight.flightNumber} · {flight.origin} → {flight.destination} ·{" "}
-                  {flight.departureTime.slice(11, 16)}
-                  {flight.priceLabel ? ` · ${flight.priceLabel}` : ""}
-                </li>
-              ))}
-            </ul>
-          </div>
+    <li className="motion-safe:animate-[reveal-up_.45s_ease-out_both]">
+      <article className="rounded-xl border border-line bg-paper-raised px-4 py-4">
+        <header className="mb-3 flex items-center gap-3">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-vermillion" />
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted">
+            Assistant
+          </p>
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+        </header>
+        <div className="space-y-3 break-words text-[15px] leading-7 text-ink-soft [&_a]:font-medium [&_a]:text-vermillion [&_a]:underline [&_a]:decoration-vermillion/40 [&_a]:underline-offset-2 [&_a:hover]:text-vermillion-strong [&_blockquote]:border-l-2 [&_blockquote]:border-brass-soft [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-ink-muted [&_code]:rounded [&_code]:bg-paper-sunken [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em] [&_code]:text-ink [&_em]:italic [&_h1]:mt-4 [&_h1]:font-display [&_h1]:text-lg [&_h1]:text-ink [&_h2]:mt-4 [&_h2]:font-display [&_h2]:text-base [&_h2]:text-ink [&_h3]:mt-3 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-ink [&_h4]:mt-3 [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-ink [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-paper-sunken [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5">
+          <Markdown
+            remarkPlugins={remarkPlugins}
+            allowedElements={allowedMarkdownElements}
+            urlTransform={safeMarkdownUrl}
+            components={markdownComponents}
+          >
+            {message.content}
+          </Markdown>
+        </div>
+        {flightResults?.length ? (
+          <FlightDepartures flights={flightResults} />
         ) : null}
-        {!isUser && message.metadata?.sources?.length ? (
-          <div className="mt-3 border-t border-zinc-200 pt-2 dark:border-zinc-700">
-            <p className="text-[11px] font-medium uppercase tracking-wide opacity-70">
-              Sources
-            </p>
-            <ul className="mt-1 space-y-1">
-              {message.metadata.sources.map((source) => (
-                <li key={source.url}>
-                  <a
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sky-700 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-sky-300 dark:focus-visible:outline-zinc-100"
-                  >
-                    {source.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {!isUser && message.truncated ? (
-          <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            The assistant response was shortened due to length limits. Ask a follow-up for more details.
+        {sources?.length ? <SourceList sources={sources} /> : null}
+        {message.truncated ? (
+          <p className="mt-3 border-l-2 border-brass pl-3 font-mono text-[10px] uppercase leading-5 tracking-[0.12em] text-ink-muted">
+            The assistant response was shortened due to length limits. Ask a
+            follow-up for more details.
           </p>
         ) : null}
-      </div>
+      </article>
     </li>
+  );
+}
+
+function EmptyConsole() {
+  return (
+    <div className="hidden h-full min-h-[260px] flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-line bg-paper/50 px-6 py-10 text-center lg:flex">
+      <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-brass-strong">
+        <span
+          aria-hidden="true"
+          className="size-1.5 rounded-full bg-vermillion motion-safe:animate-[soft-pulse_2.4s_ease-in-out_infinite]"
+        />
+        Desk ready
+      </div>
+      <p className="max-w-xs text-sm leading-6 text-ink-muted">
+        Your conversation appears here. Ask about baggage, flights, or travel
+        documents to begin.
+      </p>
+      <div aria-hidden="true" className="mt-1 flex w-full max-w-[220px] items-center gap-2">
+        <span className="size-1.5 rounded-full border border-line-strong" />
+        <span className="h-px flex-1 origin-left bg-line-strong motion-safe:animate-[route-draw_1.2s_ease-out_both]" />
+        <span className="size-1.5 rounded-full border border-vermillion" />
+      </div>
+    </div>
+  );
+}
+
+function TypingStatus({ streaming }: { streaming: boolean }) {
+  return (
+    <p
+      className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted"
+      role="status"
+      aria-live="polite"
+    >
+      <span aria-hidden="true" className="flex items-center gap-1">
+        <span className="size-1.5 rounded-full bg-vermillion motion-safe:animate-[soft-pulse_1.2s_ease-in-out_infinite]" />
+        <span className="size-1.5 rounded-full bg-vermillion [animation-delay:150ms] motion-safe:animate-[soft-pulse_1.2s_ease-in-out_infinite]" />
+        <span className="size-1.5 rounded-full bg-vermillion [animation-delay:300ms] motion-safe:animate-[soft-pulse_1.2s_ease-in-out_infinite]" />
+      </span>
+      <span>
+        {streaming
+          ? "Assistant is responding..."
+          : "Assistant is preparing a response..."}
+      </span>
+    </p>
   );
 }
 
@@ -204,8 +318,11 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
   const requestControllerRef = useRef<AbortController | null>(null);
 
   const isSubmitting = uiState === "submitting" || uiState === "streaming";
-  const canRetry = (uiState === "error" || uiState === "provider_unavailable") && pendingMessage !== null;
-  const hasConversation = messages.length > 0 || input.trim().length > 0 || pendingMessage !== null;
+  const canRetry =
+    (uiState === "error" || uiState === "provider_unavailable") &&
+    pendingMessage !== null;
+  const hasConversation =
+    messages.length > 0 || input.trim().length > 0 || pendingMessage !== null;
 
   async function requestAssistantResponse(userMessage: ChatMessage) {
     requestControllerRef.current?.abort();
@@ -218,7 +335,9 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
     try {
       // Exclude the current message itself: on retry it is already in the
       // transcript, and the server appends currentMessage to the history.
-      const priorMessages = messages.filter((message) => message.id !== userMessage.id);
+      const priorMessages = messages.filter(
+        (message) => message.id !== userMessage.id,
+      );
       const result = await sendMessage(
         { messages: priorMessages, currentMessage: userMessage },
         controller.signal,
@@ -253,16 +372,22 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
 
       if (result.kind === "provider_unavailable") {
         setUiState("provider_unavailable");
-        setError("The assistant is temporarily unavailable right now. Please try again in a moment.");
+        setError(
+          "The assistant is temporarily unavailable right now. Please try again in a moment.",
+        );
         return;
       }
 
       setUiState("error");
-      setError("Something went wrong while sending your message. Please try again.");
+      setError(
+        "Something went wrong while sending your message. Please try again.",
+      );
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setUiState("error");
-      setError("Something went wrong while sending your message. Please try again.");
+      setError(
+        "Something went wrong while sending your message. Please try again.",
+      );
     }
   }
 
@@ -323,20 +448,25 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
   }
 
   return (
-    <section className="flex w-full max-w-3xl flex-col rounded-3xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/40">
-      <div className="flex items-start justify-between gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-800">
-        <div>
-          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Air India Assistant (Demo)</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-            How can I help you today?
-          </h2>
+    <section className="relative flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-paper-raised shadow-[0_1px_0_rgba(0,0,0,0.03),0_24px_60px_-44px_rgba(27,25,22,0.55)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-vermillion" />
+          <div className="min-w-0">
+            <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-muted">
+              Air India Assistant (Demo)
+            </p>
+            <p className="font-display text-base leading-tight text-ink">
+              The concierge desk
+            </p>
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {confirmClear ? (
             <button
               type="button"
               onClick={() => setConfirmClear(false)}
-              className="inline-flex h-9 items-center justify-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 reduce-motion:hover:bg-transparent dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+              className={`${BUTTON_BASE} h-9 rounded-lg border border-line bg-paper px-3 text-xs text-ink-soft hover:border-line-strong hover:text-ink`}
             >
               Cancel
             </button>
@@ -345,95 +475,169 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
             type="button"
             onClick={onClearConversation}
             disabled={isSubmitting || (!hasConversation && !confirmClear)}
-            className="inline-flex h-9 items-center justify-center rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 reduce-motion:hover:bg-transparent disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
-            aria-label={confirmClear ? "Confirm clear conversation" : "Start new conversation"}
+            aria-label={
+              confirmClear ? "Confirm clear conversation" : "Start new conversation"
+            }
+            className={`${BUTTON_BASE} h-9 rounded-lg border border-line bg-paper px-3 text-xs text-ink-soft hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {confirmClear ? "Confirm clear" : "New chat"}
           </button>
         </div>
       </div>
       {confirmClear ? (
-        <p className="border-b border-zinc-200 bg-zinc-100/80 px-6 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400" role="status">
-          Clear this conversation? This removes the current transcript from this screen.
+        <p
+          className="border-b border-line bg-paper-sunken px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted sm:px-6"
+          role="status"
+        >
+          Clear this conversation? This removes the current transcript from this
+          screen.
         </p>
       ) : null}
 
-      <div className="min-h-[320px] px-6 py-5">
-        {messages.length === 0 ? (
-          <div className="space-y-4">
-            <p className="text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-              Ask about airline policies, flight information, or travel help. This is an unofficial demo and does not provide booking actions.
+      <div className="grid flex-1 grid-cols-1 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+        <aside className="relative border-b border-line px-4 py-6 sm:px-6 lg:border-b-0 lg:border-r">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 160 80"
+            className="pointer-events-none absolute right-5 top-7 hidden h-16 w-28 text-brass-soft lg:block"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+          >
+            <path d="M4 64C40 64 44 16 84 16s46 36 72 44" className="opacity-60" />
+            <circle cx="84" cy="16" r="2.4" className="fill-current" stroke="none" />
+          </svg>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.26em] text-vermillion">
+            Travel concierge
+          </p>
+          <h1 className="mt-3 max-w-[16ch] font-display text-[clamp(1.9rem,3.6vw,2.6rem)] font-light leading-[1.03] tracking-[-0.015em] text-ink">
+            How can I help you today?
+          </h1>
+          <p
+            className={
+              messages.length > 0
+                ? "mt-4 hidden max-w-md text-sm leading-6 text-ink-soft lg:block"
+                : "mt-4 max-w-md text-sm leading-6 text-ink-soft"
+            }
+          >
+            Ask about airline policies, flight information, or travel help. This
+            is an unofficial demo and does not provide booking actions.
+          </p>
+          <div className={messages.length > 0 ? "mt-6 hidden lg:block" : "mt-6"}>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
+              Start with
             </p>
-            <div className="flex flex-wrap gap-2" aria-label="Suggested prompts">
+            <div className="mt-2.5 flex flex-col gap-2" aria-label="Suggested prompts">
               {SUGGESTED_PROMPTS.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => onSuggestionSelect(prompt)}
-                  className="rounded-full border border-zinc-300 bg-white px-3 py-2 text-left text-sm text-zinc-700 reduce-motion:hover:bg-transparent dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+                  className={`${BUTTON_BASE} group w-full justify-between rounded-lg border border-line bg-paper px-3.5 py-2.5 text-left text-[13px] leading-5 text-ink-soft hover:border-line-strong hover:bg-paper-sunken hover:text-ink`}
                 >
-                  {prompt}
+                  <span className="pr-3">{prompt}</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-brass transition-transform duration-200 ease-out-soft group-hover:translate-x-0.5"
+                  >
+                    →
+                  </span>
                 </button>
               ))}
             </div>
           </div>
-        ) : (
-          <ul className="space-y-3" aria-label="Conversation transcript">
-            {messages.map((message) => (
-              <MessageBubble key={message.id} message={message} />
-            ))}
-          </ul>
-        )}
-
-        {isSubmitting ? (
-          <p className="mt-4 text-sm text-zinc-500 dark:text-zinc-400" role="status" aria-live="polite">
-            {uiState === "streaming" ? "Assistant is responding..." : "Assistant is preparing a response..."}
+          <p
+            className={
+              messages.length > 0
+                ? "mt-6 hidden font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-ink-muted lg:block"
+                : "mt-6 font-mono text-[10px] uppercase leading-5 tracking-[0.14em] text-ink-muted"
+            }
+          >
+            Policy answers cite their source. Flight results are sample data.
           </p>
-        ) : null}
+        </aside>
 
-        {(uiState === "error" || uiState === "provider_unavailable") && error ? (
-          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100" role="alert">
-            <p>{error}</p>
-            {canRetry ? (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="mt-3 inline-flex items-center rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-900 reduce-motion:hover:bg-transparent dark:border-amber-800 dark:bg-transparent dark:text-amber-100 dark:hover:bg-amber-900/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900 dark:focus-visible:outline-amber-100"
+        <div className="flex flex-col lg:min-h-[560px]">
+          <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:max-h-[min(58vh,560px)]">
+            {messages.length === 0 ? (
+              <EmptyConsole />
+            ) : (
+              <ul className="space-y-4" aria-label="Conversation transcript">
+                {messages.map((message) => (
+                  <MessageBubble key={message.id} message={message} />
+                ))}
+              </ul>
+            )}
+
+            {isSubmitting ? <TypingStatus streaming={uiState === "streaming"} /> : null}
+
+            {(uiState === "error" || uiState === "provider_unavailable") && error ? (
+              <div
+                className="mt-4 flex flex-wrap items-start gap-3 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3"
+                role="alert"
               >
-                Retry
-              </button>
+                <p className="min-w-0 flex-1 text-sm leading-6 text-ink">{error}</p>
+                {canRetry ? (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    className={`${BUTTON_BASE} rounded-md bg-vermillion px-3 py-1.5 text-xs text-on-vermillion hover:bg-vermillion-strong`}
+                  >
+                    Retry
+                  </button>
+                ) : null}
+              </div>
             ) : null}
           </div>
-        ) : null}
-      </div>
 
-      <form onSubmit={onSubmit} className="border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
-        <label htmlFor="chat-message" className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-          Message
-        </label>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <textarea
-            id="chat-message"
-            ref={composerRef}
-            name="message"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onComposerKeyDown}
-            rows={3}
-            placeholder="Ask a question..."
-            className="min-h-[88px] w-full min-w-0 flex-1 resize-y rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:ring-zinc-600"
-          />
-          <button
-            type="submit"
-            disabled={isSubmitting || input.trim().length === 0}
-            aria-label="Send message"
-            className="inline-flex h-11 w-full shrink-0 items-center justify-center rounded-full bg-zinc-900 px-5 text-sm font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:focus-visible:outline-zinc-100 sm:w-auto"
-          >
-            {isSubmitting ? "Sending..." : "Send"}
-          </button>
+          <form onSubmit={onSubmit} className="border-t border-line px-4 py-4 sm:px-6">
+            <label htmlFor="chat-message" className="sr-only">
+              Message
+            </label>
+            <div className="flex items-end gap-2 rounded-xl border border-line bg-paper px-2.5 py-2 transition-colors duration-200 ease-out-soft focus-within:border-line-strong">
+              <textarea
+                id="chat-message"
+                ref={composerRef}
+                name="message"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onComposerKeyDown}
+                rows={2}
+                placeholder="Ask about baggage, flights, or travel documents…"
+                className="min-h-[52px] w-full min-w-0 flex-1 resize-none bg-transparent px-1.5 py-1.5 text-sm leading-6 text-ink placeholder:text-ink-muted focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={isSubmitting || input.trim().length === 0}
+                aria-label="Send message"
+                className={`${BUTTON_BASE} size-10 shrink-0 rounded-lg bg-vermillion text-on-vermillion hover:bg-vermillion-strong disabled:cursor-not-allowed disabled:opacity-40`}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                >
+                  <path d="M5 12h13" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                Enter to send · Shift+Enter for a new line
+              </p>
+              <p className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-brass-strong sm:block">
+                Demo environment
+              </p>
+            </div>
+          </form>
         </div>
-        <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-500">Enter to send, Shift+Enter for a new line.</p>
-      </form>
+      </div>
     </section>
   );
 }

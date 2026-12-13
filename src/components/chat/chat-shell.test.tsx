@@ -4,6 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ChatShell } from "./chat-shell";
 
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
 describe("ChatShell", () => {
   afterEach(() => {
     cleanup();
