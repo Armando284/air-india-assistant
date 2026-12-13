@@ -70,3 +70,15 @@ corepack pnpm exec tsc --noEmit
 corepack pnpm test
 corepack pnpm build
 ```
+
+## Versioned evaluation dataset
+
+The canonical evaluation dataset lives in `data/eval-dataset.json` and carries
+a `version` field (date plus revision). `public/eval-dataset.json` is generated
+from it with `scripts/generate-eval-dataset.ts` and must never be hand-edited;
+`src/features/evaluation/dataset.test.ts` asserts the two files stay in sync.
+
+The schema (`src/features/evaluation/dataset.schema.ts`) enforces per-category
+expectation fields (source ids, required facts, expected flight numbers,
+abstention behavior, HTTP status for malformed requests), so a broken case
+fails `pnpm test`.

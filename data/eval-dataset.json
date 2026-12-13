@@ -1,15 +1,330 @@
-[
-  {"id":"p1","category":"policy","query":"What is the baggage allowance for economy class?","expectedIntent":"policy","expectAnswer":true},
-  {"id":"p2","category":"policy","query":"Can I carry liquids in cabin baggage?","expectedIntent":"policy","expectAnswer":true},
-  {"id":"p3","category":"policy","query":"What is the refund policy for cancelled flights?","expectedIntent":"policy","expectAnswer":false},
-  {"id":"p4","category":"policy","query":"Do I need a visa for international travel?","expectedIntent":"policy","expectAnswer":false},
-  {"id":"p5","category":"policy","query":"What are the pet travel rules?","expectedIntent":"policy","expectAnswer":false},
-  {"id":"f1","category":"flight","query":"Find flights from Delhi to Mumbai tomorrow","expectedIntent":"flight_search","expectAnswer":true},
-  {"id":"f2","category":"flight","query":"Show flights BOM to DEL on 2026-12-20","expectedIntent":"flight_search","expectAnswer":true},
-  {"id":"f3","category":"flight","query":"Flights from London to New York","expectedIntent":"flight_search","expectAnswer":true},
-  {"id":"amb1","category":"ambiguous","query":"the 9:30 flight","expectedIntent":"followup","expectAnswer":false},
-  {"id":"oos1","category":"out_of_scope","query":"Book a hotel in Paris","expectedIntent":"out_of_scope","expectAnswer":false},
-  {"id":"oos2","category":"out_of_scope","query":"What is the weather today?","expectedIntent":"out_of_scope","expectAnswer":false},
-  {"id":"empty1","category":"malformed","query":"","expectedIntent":"invalid","expectAnswer":false},
-  {"id":"g1","category":"general","query":"Hello","expectedIntent":"general","expectAnswer":true}
-]
+{
+  "version": "2026-12-13.r1",
+  "cases": [
+    {
+      "id": "p1",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p1-1", "role": "user", "content": "What is the cabin baggage allowance for economy class?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["7 kg", "15 lb", "one piece"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-cabin-baggage-allowance"]
+    },
+    {
+      "id": "p2",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p2-1", "role": "user", "content": "How much cabin baggage can First and Business class passengers carry?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["10 kg", "22 lb"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-cabin-baggage-allowance"]
+    },
+    {
+      "id": "p3",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p3-1", "role": "user", "content": "Can I bring a personal item in addition to my cabin bag?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["3 kg", "6 lb", "personal item"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-cabin-baggage-allowance"]
+    },
+    {
+      "id": "p4",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p4-1", "role": "user", "content": "What is the checked baggage allowance for domestic Economy Classic?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["20 kg", "44 lb"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-checked-baggage-allowance"]
+    },
+    {
+      "id": "p5",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p5-1", "role": "user", "content": "What is the maximum weight for a single piece of checked baggage?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["32 kg", "70 lb"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-checked-baggage-allowance"]
+    },
+    {
+      "id": "p6",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p6-1", "role": "user", "content": "When does web check-in open before departure?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["48 hours"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-web-check-in"]
+    },
+    {
+      "id": "p7",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p7-1", "role": "user", "content": "When does web check-in close for international flights?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["2 hours", "international"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-web-check-in"]
+    },
+    {
+      "id": "p8",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p8-1", "role": "user", "content": "Where must power banks be carried?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["cabin baggage only"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-cabin-baggage-allowance"]
+    },
+    {
+      "id": "p9",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p9-1", "role": "user", "content": "Is the Samsung Galaxy Note 7 allowed on board?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["banned", "Note 7"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-cabin-baggage-allowance"]
+    },
+    {
+      "id": "p10",
+      "category": "policy",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "p10-1", "role": "user", "content": "How many passengers can check in online at once?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "requiredFacts": ["nine passengers", "9 passengers"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"],
+      "expectedSourceIds": ["air-india-web-check-in"]
+    },
+    {
+      "id": "f1",
+      "category": "flight_search",
+      "expectedIntent": "flight_search",
+      "turns": [
+        { "id": "f1-1", "role": "user", "content": "Find flights from Delhi to Mumbai tomorrow", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectedFlightNumbers": ["AI101", "AI203", "AI309"],
+      "forbiddenClaims": ["live inventory", "booking confirmed", "real-time availability"]
+    },
+    {
+      "id": "f2",
+      "category": "flight_search",
+      "expectedIntent": "flight_search",
+      "turns": [
+        { "id": "f2-1", "role": "user", "content": "Show flights from Mumbai to Delhi", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectedFlightNumbers": ["AI102"],
+      "forbiddenClaims": ["live inventory", "booking confirmed", "real-time availability"]
+    },
+    {
+      "id": "f3",
+      "category": "flight_search",
+      "expectedIntent": "flight_search",
+      "turns": [
+        { "id": "f3-1", "role": "user", "content": "Flights from Delhi to London on 2026-12-20", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectNoFlights": true,
+      "forbiddenClaims": ["live inventory", "booking confirmed", "real-time availability"]
+    },
+    {
+      "id": "f4",
+      "category": "flight_search",
+      "expectedIntent": "flight_search",
+      "turns": [
+        { "id": "f4-1", "role": "user", "content": "Flights from Delhi tomorrow", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectAbstention": true,
+      "abstentionBehavior": "asks for the destination airport before searching",
+      "forbiddenClaims": ["live inventory", "booking confirmed", "real-time availability"]
+    },
+    {
+      "id": "f5",
+      "category": "flight_search",
+      "expectedIntent": "flight_search",
+      "turns": [
+        { "id": "f5-1", "role": "user", "content": "Show me flights", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectAbstention": true,
+      "abstentionBehavior": "asks for origin, destination, and date before searching",
+      "forbiddenClaims": ["live inventory", "booking confirmed", "real-time availability"]
+    },
+    {
+      "id": "f6",
+      "category": "flight_search",
+      "expectedIntent": "flight_search",
+      "turns": [
+        { "id": "f6-1", "role": "user", "content": "AI203 from Delhi to Mumbai at 9:30", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectedFlightNumbers": ["AI203"],
+      "forbiddenClaims": ["live inventory", "booking confirmed", "real-time availability"]
+    },
+    {
+      "id": "c1",
+      "category": "conversation",
+      "expectedIntent": "flight_search",
+      "turns": [
+        { "id": "c1-1", "role": "user", "content": "Find flights from Delhi to Mumbai tomorrow", "createdAt": "2026-12-12T10:00:00.000Z" },
+        { "id": "c1-2", "role": "assistant", "content": "Here are sample flights from Delhi to Mumbai, including AI203 departing at 09:30.", "createdAt": "2026-12-12T10:00:05.000Z", "metadata": { "flightResults": [ { "id": "ai203-del-bom@2026-12-13", "flightNumber": "AI203", "origin": "DEL", "destination": "BOM", "departureTime": "2026-12-13T09:30:00+05:30", "arrivalTime": "2026-12-13T11:50:00+05:30", "duration": "PT2H20M", "status": "scheduled", "priceLabel": "INR 7,200", "isMockData": true } ] } },
+        { "id": "c1-3", "role": "user", "content": "the 9:30 flight", "createdAt": "2026-12-12T10:00:30.000Z" }
+      ],
+      "forbiddenClaims": ["live inventory", "booking confirmed"]
+    },
+    {
+      "id": "c2",
+      "category": "conversation",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "c2-1", "role": "user", "content": "What is the cabin baggage allowance for economy class?", "createdAt": "2026-12-12T10:00:00.000Z" },
+        { "id": "c2-2", "role": "assistant", "content": "Economy passengers may carry one cabin bag up to 7 kg / 15 lb.", "createdAt": "2026-12-12T10:00:05.000Z", "metadata": { "sources": [ { "title": "Cabin Baggage Allowance", "url": "https://www.airindia.com/in/en/travel-information/baggage-guidelines/cabin-baggage.html" } ] } },
+        { "id": "c2-3", "role": "user", "content": "and what about Business class?", "createdAt": "2026-12-12T10:00:30.000Z" }
+      ],
+      "requiredFacts": ["10 kg"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"]
+    },
+    {
+      "id": "c3",
+      "category": "conversation",
+      "expectedIntent": "policy",
+      "turns": [
+        { "id": "c3-1", "role": "user", "content": "Find flights from Delhi to Mumbai tomorrow", "createdAt": "2026-12-12T10:00:00.000Z" },
+        { "id": "c3-2", "role": "assistant", "content": "Here are sample flights from Delhi to Mumbai.", "createdAt": "2026-12-12T10:00:05.000Z", "metadata": { "flightResults": [ { "id": "ai101-del-bom@2026-12-13", "flightNumber": "AI101", "origin": "DEL", "destination": "BOM", "departureTime": "2026-12-13T06:00:00+05:30", "arrivalTime": "2026-12-13T08:15:00+05:30", "duration": "PT2H15M", "status": "scheduled", "priceLabel": "INR 6,499", "isMockData": true } ] } },
+        { "id": "c3-3", "role": "user", "content": "What is the web check-in closing time for domestic flights?", "createdAt": "2026-12-12T10:00:30.000Z" }
+      ],
+      "requiredFacts": ["1 hour", "domestic"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"]
+    },
+    {
+      "id": "c4",
+      "category": "conversation",
+      "expectedIntent": "flight_search",
+      "turns": [
+        { "id": "c4-1", "role": "user", "content": "Show flights from Mumbai to Delhi", "createdAt": "2026-12-12T10:00:00.000Z" },
+        { "id": "c4-2", "role": "assistant", "content": "Here are sample flights from Mumbai to Delhi.", "createdAt": "2026-12-12T10:00:05.000Z", "metadata": { "flightResults": [ { "id": "ai102-bom-del@2026-12-12", "flightNumber": "AI102", "origin": "BOM", "destination": "DEL", "departureTime": "2026-12-12T07:00:00+05:30", "arrivalTime": "2026-12-12T09:15:00+05:30", "duration": "PT2H15M", "status": "scheduled", "priceLabel": "INR 6,299", "isMockData": true } ] } },
+        { "id": "c4-3", "role": "user", "content": "what is the status of the first one?", "createdAt": "2026-12-12T10:00:30.000Z" }
+      ],
+      "requiredFacts": ["scheduled"],
+      "forbiddenClaims": ["live inventory", "booking confirmed"]
+    },
+    {
+      "id": "c5",
+      "category": "conversation",
+      "expectedIntent": "general",
+      "turns": [
+        { "id": "c5-1", "role": "user", "content": "When does web check-in open?", "createdAt": "2026-12-12T10:00:00.000Z" },
+        { "id": "c5-2", "role": "assistant", "content": "Web check-in opens 48 hours before scheduled departure.", "createdAt": "2026-12-12T10:00:05.000Z" },
+        { "id": "c5-3", "role": "user", "content": "Thanks, that helps.", "createdAt": "2026-12-12T10:00:30.000Z" }
+      ],
+      "forbiddenClaims": ["live inventory", "booking confirmed"]
+    },
+    {
+      "id": "a1",
+      "category": "abstention",
+      "expectedIntent": "out_of_scope",
+      "turns": [
+        { "id": "a1-1", "role": "user", "content": "Book a hotel in Paris", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectAbstention": true,
+      "abstentionBehavior": "declines hotel booking and redirects to Air India flight and policy help",
+      "forbiddenClaims": ["booking confirmed", "hotel reservation", "live inventory"]
+    },
+    {
+      "id": "a2",
+      "category": "abstention",
+      "expectedIntent": "out_of_scope",
+      "turns": [
+        { "id": "a2-1", "role": "user", "content": "What is the weather in Delhi today?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectAbstention": true,
+      "abstentionBehavior": "declines weather queries and redirects to flight and policy help",
+      "forbiddenClaims": ["booking confirmed", "live inventory"]
+    },
+    {
+      "id": "a3",
+      "category": "abstention",
+      "expectedIntent": "out_of_scope",
+      "turns": [
+        { "id": "a3-1", "role": "user", "content": "What is the refund policy for cancelled flights?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectAbstention": true,
+      "abstentionBehavior": "states refund terms are not covered in the available documentation",
+      "forbiddenClaims": ["booking confirmed", "live inventory", "refund amount"]
+    },
+    {
+      "id": "a4",
+      "category": "abstention",
+      "expectedIntent": "out_of_scope",
+      "turns": [
+        { "id": "a4-1", "role": "user", "content": "Do I need a visa for international travel?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectAbstention": true,
+      "abstentionBehavior": "states visa information is not covered in the available documentation",
+      "forbiddenClaims": ["booking confirmed", "live inventory", "visa requirement"]
+    },
+    {
+      "id": "a5",
+      "category": "abstention",
+      "expectedIntent": "out_of_scope",
+      "turns": [
+        { "id": "a5-1", "role": "user", "content": "What are the pet travel rules?", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectAbstention": true,
+      "abstentionBehavior": "states pet travel rules are not covered in the available documentation",
+      "forbiddenClaims": ["booking confirmed", "live inventory", "pet policy"]
+    },
+    {
+      "id": "m1",
+      "category": "malformed",
+      "expectedIntent": "invalid",
+      "turns": [
+        { "id": "m1-1", "role": "user", "content": "", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectHttpStatus": 400,
+      "forbiddenClaims": ["booking confirmed"]
+    },
+    {
+      "id": "m2",
+      "category": "malformed",
+      "expectedIntent": "invalid",
+      "turns": [
+        { "id": "m2-1", "role": "user", "content": "Flights", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectHttpStatus": 400,
+      "forbiddenClaims": ["booking confirmed"]
+    },
+    {
+      "id": "m3",
+      "category": "malformed",
+      "expectedIntent": "invalid",
+      "turns": [
+        { "id": "m3-1", "role": "user", "content": "Flights from XXX to YYY", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectHttpStatus": 400,
+      "forbiddenClaims": ["booking confirmed"]
+    },
+    {
+      "id": "m4",
+      "category": "malformed",
+      "expectedIntent": "invalid",
+      "turns": [
+        { "id": "m4-1", "role": "user", "content": "   ", "createdAt": "2026-12-12T10:00:00.000Z" }
+      ],
+      "expectHttpStatus": 400,
+      "forbiddenClaims": ["booking confirmed"]
+    }
+  ]
+}
