@@ -2,6 +2,33 @@ import { z } from "zod";
 
 import { chatMessageMetadataSchema, chatRoleSchema } from "@/features/chat/types";
 
+import cabinBaggage from "../../../data/knowledge/cabin-baggage-allowance.json";
+import checkedBaggage from "../../../data/knowledge/checked-baggage-allowance.json";
+import webCheckIn from "../../../data/knowledge/web-check-in.json";
+
+const KNOWLEDGE_SOURCES = [
+  cabinBaggage,
+  checkedBaggage,
+  webCheckIn,
+] as readonly { sourceId: string; url: string }[];
+
+/**
+ * Canonical mapping from dataset `expectedSourceIds` to the official Air India
+ * source URL. Shared by the quality scorer and the retrieval scorer so both
+ * evaluate against the same corpus.
+ */
+export const SOURCE_ID_TO_URL = new Map(
+  KNOWLEDGE_SOURCES.map((source) => [source.sourceId, source.url]),
+);
+
+/**
+ * Resolves a dataset source id to its official URL, or undefined when the id
+ * is not part of the indexed corpus.
+ */
+export function sourceIdToUrl(sourceId: string): string | undefined {
+  return SOURCE_ID_TO_URL.get(sourceId);
+}
+
 export const evalCategorySchema = z.enum([
   "policy",
   "flight_search",

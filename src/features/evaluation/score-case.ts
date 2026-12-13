@@ -9,21 +9,7 @@ import { UNSUPPORTED_MESSAGE } from "@/features/assistant/prompts";
 import { MOCK_FLIGHT_TEMPLATES } from "@/features/flights/mock-flights";
 
 import type { EvalCase } from "./dataset.schema";
-
-import cabinBaggage from "../../../data/knowledge/cabin-baggage-allowance.json";
-import checkedBaggage from "../../../data/knowledge/checked-baggage-allowance.json";
-import webCheckIn from "../../../data/knowledge/web-check-in.json";
-
-const KNOWLEDGE_SOURCES = [
-  cabinBaggage,
-  checkedBaggage,
-  webCheckIn,
-] as readonly { sourceId: string; url: string }[];
-
-/** Corpus sourceId to official URL, used to verify returned citations. */
-const SOURCE_ID_TO_URL = new Map(
-  KNOWLEDGE_SOURCES.map((source) => [source.sourceId, source.url]),
-);
+import { SOURCE_ID_TO_URL } from "./dataset.schema";
 
 /** Mock dataset routes (origin|destination) used to verify returned flights. */
 const MOCK_ROUTES = new Set(

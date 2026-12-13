@@ -82,3 +82,26 @@ The schema (`src/features/evaluation/dataset.schema.ts`) enforces per-category
 expectation fields (source ids, required facts, expected flight numbers,
 abstention behavior, HTTP status for malformed requests), so a broken case
 fails `pnpm test`.
+
+## Retrieval scoring
+
+The retrieval scorer (`src/features/evaluation/retrieval-scorer.ts`) scores
+retrieval against expected source documents using source-id match as the
+metric. It runs in two modes:
+
+- Deterministic unit mode: a fake retriever returns known chunks and the
+  scorer checks that the chunks passed to grounding include the expected
+  `sourceId` values and exclude unrelated ones.
+- HTTP mode: the chat response `sources` URLs are compared with the official
+  URLs of the expected source ids.
+
+It also records infrastructure failures (`retrieval_unavailable` timeouts /
+configuration errors) separately from wrong-source quality failures, and flags
+abstention cases that incorrectly return sources. Similarity scores are not
+used as a quality gate — they are ranking scores, not calibrated probabilities
+(see `docs/rag-retrieval.md` §3). The scorer is pure (no network, LLM, or
+Weaviate calls), so `pnpm test` stays deterministic.
+
+Tests cover hit, miss, unexpected source, abstention-with-sources, and
+unavailable retrieval, plus one HTTP-level fixture test with a mocked chat
+response body that includes `sources`.
