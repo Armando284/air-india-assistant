@@ -24,9 +24,20 @@ function nowMs(): number {
   return Date.now();
 }
 
-function errorMessage(error: unknown): string {
-  if (error instanceof Error && error.message) return error.message;
-  return "Unknown error";
+function coarseReason(error: unknown): string {
+  const text =
+    error instanceof Error
+      ? `${error.name} ${error.message}`.toLowerCase()
+      : String(error).toLowerCase();
+  if (/timeout|timed out|aborted/.test(text)) return "timeout";
+  if (/401|403|unauthor|forbidden|auth/.test(text)) return "auth";
+  if (/econn|enotfound|network|connection|fetch failed|socket/.test(text)) return "connection";
+  return "";
+}
+
+function logDiagnostic(scope: string, error: unknown): void {
+  const name = error instanceof Error ? error.name : typeof error;
+  console.warn(JSON.stringify({ scope, error: name }));
 }
 
 async function checkGroq(): Promise<IntegrationStatus> {
@@ -47,11 +58,12 @@ async function checkGroq(): Promise<IntegrationStatus> {
       message: text.length > 0 ? `Groq response received (${modelId})` : `Groq API reachable (${modelId}, empty text)`,
     };
   } catch (error) {
-    // If env is missing, surface a safe config message (no values).
+    logDiagnostic("groq", error);
+    const reason = coarseReason(error);
     return {
       ok: false,
       latencyMs: nowMs() - started,
-      message: `Groq check failed: ${errorMessage(error)}`,
+      message: reason ? `Groq check failed: ${reason}` : "Groq check failed",
     };
   }
 }
@@ -81,10 +93,12 @@ async function checkWeaviate(): Promise<IntegrationStatus> {
       message: "Weaviate ready",
     };
   } catch (error) {
+    logDiagnostic("weaviate", error);
+    const reason = coarseReason(error);
     return {
       ok: false,
       latencyMs: nowMs() - started,
-      message: `Weaviate check failed: ${errorMessage(error)}`,
+      message: reason ? `Weaviate check failed: ${reason}` : "Weaviate check failed",
     };
   } finally {
     if (client) {
