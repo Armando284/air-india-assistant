@@ -140,3 +140,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+button:not(:disabled) { cursor: pointer; }
+
+@media (pointer: fine) {
+  body { cursor: none; }
+  input, textarea, [contenteditable="true"] { cursor: text; }
+}
