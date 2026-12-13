@@ -141,4 +141,4 @@
   }
 }
 
-button { cursor: pointer; }
+button:not(:disabled) { cursor: pointer; }
