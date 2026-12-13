@@ -62,5 +62,3 @@ export default function EvalPage() {
     </main>
   );
 }
-EOF
-pnpm lint && pnpm build 2>&1 | tail -4
