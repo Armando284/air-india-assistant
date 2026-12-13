@@ -4,7 +4,9 @@ import Link from "next/link";
 
 import { useState } from "react";
 
-type Case = { id: string; category: string; query: string; expectedIntent: string; expectAnswer: boolean };
+type Case = { id: string; category: string; expectedIntent: string; query: string };
+
+type Dataset = { version: string; cases: Case[] };
 
 type Result = { id: string; status: number | string; ok: boolean; latency: number; response: string };
 
@@ -12,15 +14,26 @@ export default function EvalPage() {
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<Result[]>([]);
   const [cases, setCases] = useState<Case[]>([]);
+  const [version, setVersion] = useState<string | null>(null);
 
   async function run() {
     setRunning(true);
     setResults([]);
     const res = await fetch("/eval-dataset.json");
-    const data: Case[] = await res.json();
-    setCases(data);
+    const raw = await res.json();
+    const data: Dataset = {
+      version: raw.version,
+      cases: raw.cases.map((c: { id: string; category: string; expectedIntent: string; turns: Array<{ content: string }> }) => ({
+        id: c.id,
+        category: c.category,
+        expectedIntent: c.expectedIntent,
+        query: c.turns[c.turns.length - 1].content,
+      })),
+    };
+    setVersion(data.version);
+    setCases(data.cases);
     const out: Result[] = [];
-    for (const c of data) {
+    for (const c of data.cases) {
       const start = performance.now();
       try {
         const r = await fetch("/api/chat", {
@@ -42,7 +55,10 @@ export default function EvalPage() {
     <main className="mx-auto max-w-4xl px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Evaluation runner</h1>
-        <p className="mt-1 text-sm text-ink-soft">Run the curated dataset against the chat API.</p>
+        <p className="mt-1 text-sm text-ink-soft">
+          Run the curated dataset against the chat API. · Dataset version{" "}
+          {version ?? "—"}
+        </p>
       </header>
       <div className="flex items-center gap-3">
         <Link href="/" className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised">Back</Link>
