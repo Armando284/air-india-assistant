@@ -62,7 +62,14 @@ describe("ChatShell", () => {
     const textarea = screen.getByLabelText("Message") as HTMLTextAreaElement;
 
     fireEvent.change(textarea, { target: { value: "Line 1" } });
-    fireEvent.keyDown(textarea, { key: "Enter", shiftKey: true });
+    const lineBreakEvent = new KeyboardEvent("keydown", {
+      key: "Enter",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    textarea.dispatchEvent(lineBreakEvent);
+    expect(lineBreakEvent.defaultPrevented).toBe(false);
     expect(screen.queryByRole("list", { name: "Conversation transcript" })).toBeNull();
     expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe("Line 1");
 
@@ -293,6 +300,11 @@ describe("ChatShell", () => {
     expect(screen.getByText(/clear this conversation/i)).toBeTruthy();
     expect(screen.getByText("First question")).toBeTruthy(); // not cleared yet
 
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText(/clear this conversation/i)).toBeNull();
+    expect(screen.getByText("First question")).toBeTruthy(); // transcript restored
+
+    fireEvent.click(screen.getByRole("button", { name: "Start new conversation" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm clear conversation" }));
     expect(screen.queryByText("First question")).toBeNull();
     expect(screen.queryByText("First answer")).toBeNull();
