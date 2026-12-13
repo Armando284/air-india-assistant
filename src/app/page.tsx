@@ -53,7 +53,6 @@ export default function Home() {
 
         <main className="flex flex-1 items-stretch">
           <ChatConnector />
-        <a href="/eval" className="inline-flex items-center rounded-lg border border-line bg-paper px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:text-ink">Run evaluation</a>
         </main>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">

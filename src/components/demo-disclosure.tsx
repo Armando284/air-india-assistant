@@ -14,10 +14,15 @@ export function DemoDisclosure() {
       >
         i
       </span>
-      <div className="min-w-0">
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-300">
-          {DISCLOSURE_TITLE}
-        </p>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-300">
+            {DISCLOSURE_TITLE}
+          </p>
+          <a href="/eval" className="inline-flex shrink-0 items-center rounded-lg border border-amber-500/60 bg-amber-100 px-2.5 py-1 text-[11px] font-medium text-amber-800 transition-colors hover:bg-amber-200 dark:border-amber-400/40 dark:bg-amber-900/40 dark:text-amber-200 dark:hover:bg-amber-900/60">
+            Run evaluation
+          </a>
+        </div>
         <p className="mt-1 text-[13px] leading-6 text-amber-900 dark:text-amber-100">{DISCLOSURE_TEXT}</p>
       </div>
     </section>
