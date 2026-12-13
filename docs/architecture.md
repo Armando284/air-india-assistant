@@ -1,7 +1,7 @@
 # Architecture
 
-- **Status:** Audited baseline; implementation pending
-- **Related specifications:** `specs/001` through `specs/007`
+- **Status:** Implemented; automated tests and deployed smoke verification complete (see `docs/requirements-traceability.md`)
+- **Related specifications:** `specs/001` through `specs/008`
 
 ## 1. System overview
 
