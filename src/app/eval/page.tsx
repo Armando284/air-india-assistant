@@ -21,16 +21,28 @@ export default function EvalPage() {
   async function run() {
     setRunning(true);
     setResults([]);
+    try {
+      await runSuite();
+    } catch (e) {
+      // Safety net: a run failure must never leave the button stuck on "Running...".
+      setResults((prev) => [
+        ...prev,
+        { id: "runner", status: "error", ok: false, latency: 0, response: String(e) },
+      ]);
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  async function runSuite() {
     let res: Response;
     try {
       res = await fetch("/eval-dataset.json", { cache: "no-store" });
     } catch (e) {
-      setRunning(false);
       setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: String(e) }]);
       return;
     }
     if (!res.ok) {
-      setRunning(false);
       setResults([{ id: "loader", status: res.status, ok: false, latency: 0, response: `Dataset request failed with HTTP ${res.status}` }]);
       return;
     }
@@ -38,7 +50,6 @@ export default function EvalPage() {
     try {
       raw = await res.json();
     } catch (e) {
-      setRunning(false);
       setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: `Failed to parse dataset: ${String(e)}` }]);
       return;
     }
@@ -47,7 +58,6 @@ export default function EvalPage() {
       typeof raw !== "object" ||
       !Array.isArray((raw as { cases?: unknown }).cases)
     ) {
-      setRunning(false);
       setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: "Dataset has an unexpected shape." }]);
       return;
     }
@@ -79,7 +89,6 @@ export default function EvalPage() {
       }
       setResults([...out]);
     }
-    setRunning(false);
   }
 
   return (
