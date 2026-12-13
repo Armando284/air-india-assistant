@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState } from "react";
 
 type Case = { id: string; category: string; query: string; expectedIntent: string; expectAnswer: boolean };
@@ -42,9 +44,12 @@ export default function EvalPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Evaluation runner</h1>
         <p className="mt-1 text-sm text-ink-soft">Run the curated dataset against the chat API.</p>
       </header>
-      <button onClick={run} disabled={running} className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised disabled:cursor-not-allowed disabled:opacity-40">
+      <div className="flex items-center gap-3">
+        <Link href="/" className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised">Back</Link>
+        <button onClick={run} disabled={running} className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised disabled:cursor-not-allowed disabled:opacity-40">
         {running ? "Running..." : "Run evaluation"}
       </button>
+      </div>
       <section className="mt-8 grid gap-4">
         {results.map((r, i) => (
           <article key={r.id} className="rounded-2xl border border-line bg-paper-raised p-4 shadow-sm transition-all duration-300 ease-out">
