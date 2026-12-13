@@ -52,12 +52,12 @@ type UiState =
 
 type SendResult =
   | {
-      ok: true;
-      content: string;
-      sources?: ChatSourceReference[];
-      flightResults?: FlightResult[];
-      truncated?: boolean;
-    }
+    ok: true;
+    content: string;
+    sources?: ChatSourceReference[];
+    flightResults?: FlightResult[];
+    truncated?: boolean;
+  }
   | { ok: false; kind: "provider_unavailable" | "error" };
 
 export type ChatSendMessage = (
@@ -353,15 +353,15 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
           ...(result.truncated ? { truncated: true } : {}),
           ...(result.sources?.length || result.flightResults?.length
             ? {
-                metadata: {
-                  ...(result.sources?.length
-                    ? { sources: result.sources }
-                    : {}),
-                  ...(result.flightResults?.length
-                    ? { flightResults: result.flightResults }
-                    : {}),
-                },
-              }
+              metadata: {
+                ...(result.sources?.length
+                  ? { sources: result.sources }
+                  : {}),
+                ...(result.flightResults?.length
+                  ? { flightResults: result.flightResults }
+                  : {}),
+              },
+            }
             : {}),
         };
         setMessages((prev) => [...prev, assistantMessage]);
