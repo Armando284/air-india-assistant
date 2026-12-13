@@ -6,6 +6,8 @@ import { useState } from "react";
 
 type Case = { id: string; category: string; expectedIntent: string; query: string };
 
+type RawCase = { id: string; category: string; expectedIntent: string; turns: Array<{ content: string }> };
+
 type Dataset = { version: string; cases: Case[] };
 
 type Result = { id: string; status: number | string; ok: boolean; latency: number; response: string };
@@ -19,11 +21,40 @@ export default function EvalPage() {
   async function run() {
     setRunning(true);
     setResults([]);
-    const res = await fetch("/eval-dataset.json");
-    const raw = await res.json();
+    let res: Response;
+    try {
+      res = await fetch("/eval-dataset.json", { cache: "no-store" });
+    } catch (e) {
+      setRunning(false);
+      setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: String(e) }]);
+      return;
+    }
+    if (!res.ok) {
+      setRunning(false);
+      setResults([{ id: "loader", status: res.status, ok: false, latency: 0, response: `Dataset request failed with HTTP ${res.status}` }]);
+      return;
+    }
+    let raw: unknown;
+    try {
+      raw = await res.json();
+    } catch (e) {
+      setRunning(false);
+      setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: `Failed to parse dataset: ${String(e)}` }]);
+      return;
+    }
+    if (
+      !raw ||
+      typeof raw !== "object" ||
+      !Array.isArray((raw as { cases?: unknown }).cases)
+    ) {
+      setRunning(false);
+      setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: "Dataset has an unexpected shape." }]);
+      return;
+    }
+    const dataset = raw as { version?: string; cases: RawCase[] };
     const data: Dataset = {
-      version: raw.version,
-      cases: raw.cases.map((c: { id: string; category: string; expectedIntent: string; turns: Array<{ content: string }> }) => ({
+      version: dataset.version ?? "",
+      cases: dataset.cases.map((c) => ({
         id: c.id,
         category: c.category,
         expectedIntent: c.expectedIntent,
@@ -56,8 +87,8 @@ export default function EvalPage() {
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Evaluation runner</h1>
         <p className="mt-1 text-sm text-ink-soft">
-          Run the curated dataset against the chat API. · Dataset version{" "}
-          {version ?? "—"}
+          Run the curated dataset against the chat API.
+          {version ? ` · Dataset version ${version}` : null}
         </p>
       </header>
       <div className="flex items-center gap-3">
