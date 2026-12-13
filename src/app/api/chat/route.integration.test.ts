@@ -224,3 +224,39 @@ describe("POST /api/chat flight search and follow-up", () => {
     }
   });
 });
+
+describe("E2E critical user flows", () => {
+  it("returns honest no-answer guidance when policy evidence is missing", async () => {
+    mocks.createWeaviateKnowledgeRetriever.mockResolvedValue({
+      retrieve: async () => ({ status: "no_evidence" }),
+    });
+
+    const { response, json } = await postChat({
+      messages: [],
+      currentMessage: userMessage(
+        "m1",
+        "What is the refund policy for cancelled tickets?",
+      ),
+    });
+
+    expect(response.status).toBe(200);
+    expect(json.ok).toBe(true);
+    if (json.ok) {
+      expect(json.content).toContain("I couldn't find enough information");
+      expect(json.sources).toBeUndefined();
+    }
+  });
+
+  it("handles an unsupported booking request within the assistant scope", async () => {
+    const { response, json } = await postChat({
+      messages: [],
+      currentMessage: userMessage("m1", "Book a flight for me"),
+    });
+
+    expect(response.status).toBe(200);
+    expect(json.ok).toBe(true);
+    if (json.ok) {
+      expect(json.content).toContain("I can't book");
+    }
+  });
+});
