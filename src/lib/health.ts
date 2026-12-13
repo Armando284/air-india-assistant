@@ -35,9 +35,15 @@ function coarseReason(error: unknown): string {
   return "";
 }
 
-function logDiagnostic(scope: string, error: unknown): void {
-  const name = error instanceof Error ? error.name : typeof error;
-  console.warn(JSON.stringify({ scope, error: name }));
+function logDiagnostic(scope: string, error: unknown, reason: string): void {
+  const errorName = error instanceof Error ? error.name : typeof error;
+  console.warn(
+    JSON.stringify({
+      scope,
+      error: errorName,
+      ...(reason ? { reason } : {}),
+    }),
+  );
 }
 
 async function checkGroq(): Promise<IntegrationStatus> {
@@ -58,8 +64,8 @@ async function checkGroq(): Promise<IntegrationStatus> {
       message: text.length > 0 ? `Groq response received (${modelId})` : `Groq API reachable (${modelId}, empty text)`,
     };
   } catch (error) {
-    logDiagnostic("groq", error);
     const reason = coarseReason(error);
+    logDiagnostic("groq", error, reason);
     return {
       ok: false,
       latencyMs: nowMs() - started,
@@ -93,8 +99,8 @@ async function checkWeaviate(): Promise<IntegrationStatus> {
       message: "Weaviate ready",
     };
   } catch (error) {
-    logDiagnostic("weaviate", error);
     const reason = coarseReason(error);
+    logDiagnostic("weaviate", error, reason);
     return {
       ok: false,
       latencyMs: nowMs() - started,
