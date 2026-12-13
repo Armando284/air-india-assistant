@@ -1,6 +1,10 @@
 # Air India Assistant
 
-An in-progress technical exercise implementing an Air India-inspired conversational assistant. The goal is a production-quality demo that can answer grounded airline-policy questions, perform deterministic mock flight searches, and maintain multi-turn context.
+A technical exercise implementing an Air India-inspired conversational assistant. The goal is a production-quality demo that can answer grounded airline-policy questions, perform deterministic mock flight searches, and maintain multi-turn context.
+
+## Live deployment
+
+Deployed at: https://air-india-assistant.vercel.app/
 
 ## Demo and scope boundary
 
@@ -21,9 +25,6 @@ Implemented (foundation/demo baseline):
 - Mock flight search domain layer: documented airport catalog (IATA/city resolution), deterministic version-controlled fixtures, Zod-validated search input, Asia/Kolkata relative-date policy, departure-time sorting, honest zero results, and mock-data labeling. See `docs/flight-search.md`.
 - Server-side AI orchestrator in the chat path: deterministic intent routing (policy → RAG, flight search → mock search with clarification for missing parameters, follow-ups → structured conversation state, booking actions → in-scope redirect, general → LLM), controlled error categories, and correlation-id logging. See `docs/ai-orchestration.md`.
 - Visible demo disclosure and mock-data labeling, including labels on rendered mock flight results.
-
-Not implemented yet (tracked in GitHub Issues):
-- Public deployment verification (production build, Vercel deploy, and smoke test against the deployed URL) in #25.
 
 ## Stack
 
