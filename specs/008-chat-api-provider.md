@@ -78,7 +78,8 @@ Never return stack traces, API keys, or the system prompt to the client.
 ## 7. Acceptance criteria
 
 - [ ] `POST /api/chat` validates a well-formed request and returns `ok: true` with assistant content.
-- [ ] `POST /api/chat` rejects invalid bodies (bad role, missing currentMessage, oversized history) with `ok: false` and a 400 status.
+- [ ] `POST /api/chat` rejects invalid bodies (bad role, missing `currentMessage`) with `ok: false` and a 400 status.
+- [ ] `POST /api/chat` accepts oversized history by truncating the oldest turns first, preserving the current message and the most recent context.
 - [ ] The LLM provider adapter calls Groq via `generateText` with the verified model `openai/gpt-oss-20b`.
 - [ ] Provider failures return a controlled 503 with a safe message; no API key leaked.
 - [ ] Every response includes a correlation identifier.

@@ -89,7 +89,7 @@ The client must not be allowed to override the system prompt or submit arbitrary
 
 - [ ] The assistant can answer a follow-up that depends on an earlier turn.
 - [ ] Conversation messages are sent in chronological order.
-- [ ] The server validates and bounds the supplied history.
+- [ ] The server validates the supplied history and bounds it by truncating the oldest turns first.
 - [ ] The client cannot override privileged system instructions or tool definitions.
 - [ ] New chat removes prior context from subsequent requests.
 - [ ] Ambiguous references result in clarification, not invented details.

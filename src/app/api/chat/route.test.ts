@@ -8,7 +8,13 @@ vi.mock("@/features/assistant/orchestrator", () => ({
 
 import type { OrchestratorResult } from "@/features/assistant/orchestrator";
 import type { ErrorBody, SuccessBody } from "./route";
-import { errorResponse, POST, statusForKind } from "./route";
+import {
+  errorResponse,
+  MAX_HISTORY_MESSAGES,
+  POST,
+  statusForKind,
+  truncateHistory,
+} from "./route";
 
 const validRequest = {
   messages: [
@@ -73,6 +79,49 @@ describe("errorResponse", () => {
     expect(body.ok).toBe(false);
     expect(body.error).toBe("unavailable");
     expect(body.correlationId).toBe("corr-1");
+  });
+});
+
+describe("truncateHistory", () => {
+  function history(length: number): string[] {
+    return Array.from({ length }, (_, index) => `msg-${index}`);
+  }
+
+  it("returns history unchanged at or below the bound", () => {
+    const atBound = history(MAX_HISTORY_MESSAGES);
+    const belowBound = history(MAX_HISTORY_MESSAGES - 1);
+
+    expect(truncateHistory(atBound)).toEqual(atBound);
+    expect(truncateHistory(belowBound)).toEqual(belowBound);
+  });
+
+  it("drops the oldest message just above the bound", () => {
+    const overBound = history(MAX_HISTORY_MESSAGES + 1);
+
+    const result = truncateHistory(overBound);
+
+    expect(result).toHaveLength(MAX_HISTORY_MESSAGES);
+    expect(result[0]).toBe(`msg-1`);
+    expect(result.at(-1)).toBe(`msg-${MAX_HISTORY_MESSAGES}`);
+  });
+
+  it("keeps only the most recent messages far above the bound", () => {
+    const farOverBound = history(MAX_HISTORY_MESSAGES * 3);
+
+    const result = truncateHistory(farOverBound);
+
+    expect(result).toHaveLength(MAX_HISTORY_MESSAGES);
+    expect(result[0]).toBe(`msg-${MAX_HISTORY_MESSAGES * 2}`);
+    expect(result.at(-1)).toBe(`msg-${MAX_HISTORY_MESSAGES * 3 - 1}`);
+  });
+
+  it("does not mutate the source array", () => {
+    const overBound = history(MAX_HISTORY_MESSAGES + 5);
+    const snapshot = [...overBound];
+
+    truncateHistory(overBound);
+
+    expect(overBound).toEqual(snapshot);
   });
 });
 
@@ -157,25 +206,29 @@ describe("POST /api/chat", () => {
   });
 
   it("truncates oldest history when it exceeds the bound", async () => {
-    const messages = Array.from({ length: 51 }, (_, index) => ({
-      id: `msg-${index}`,
-      role: "user",
-      content: "hello",
-      createdAt: "2026-12-11T00:00:00.000Z",
-    }));
+    const messages = Array.from(
+      { length: MAX_HISTORY_MESSAGES + 1 },
+      (_, index) => ({
+        id: `msg-${index}`,
+        role: "user",
+        content: "hello",
+        createdAt: "2026-12-11T00:00:00.000Z",
+      }),
+    );
 
     const response = await callRoute({ messages, currentMessage: validRequest.currentMessage });
 
     expect(response.status).toBe(200);
     expect(orchestrateMock).toHaveBeenCalledTimes(1);
-    const passedMessages = orchestrateMock.mock.calls[0][0].messages;
-    expect(passedMessages).toHaveLength(50);
-    expect(passedMessages[0].id).toBe("msg-1");
-    expect(passedMessages[49].id).toBe("msg-50");
+    const passed = orchestrateMock.mock.calls[0][0];
+    expect(passed.messages).toHaveLength(MAX_HISTORY_MESSAGES);
+    expect(passed.messages[0].id).toBe("msg-1");
+    expect(passed.messages.at(-1).id).toBe(`msg-${MAX_HISTORY_MESSAGES}`);
+    expect(passed.currentMessage).toEqual(validRequest.currentMessage);
   });
 
   it("accepts history exactly at the bound", async () => {
-    const messages = Array.from({ length: 50 }, (_, index) => ({
+    const messages = Array.from({ length: MAX_HISTORY_MESSAGES }, (_, index) => ({
       id: `msg-${index}`,
       role: "user",
       content: "hello",

@@ -10,7 +10,7 @@ Unit tests target the core business logic with deterministic, provider-mocked fi
 - Date parsing: demo timezone (Asia/Kolkata) date resolution, relative dates, weekdays, and calendar validation.
 - Flight fixtures: dataset integrity, deterministic materialization, route/date filtering, sorting by departure time, and follow-up resolution.
 - Chunk normalization and stable IDs: text normalization, SHA-256 chunk IDs, and stable UUID IDs.
-- Conversation context truncation: the exact 50-message history bound (51 or more messages are rejected).
+- Conversation context truncation: history above the 50-message bound is truncated by dropping the oldest turns first, while `currentMessage` is always retained.
 - Routing decisions: policy, flight search, follow-up, unsupported, and general intents.
 - Error mapping: orchestrator, model, and route error kinds mapped to controlled categories and HTTP status codes.
 

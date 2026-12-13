@@ -12,6 +12,11 @@ import {
 
 const MAX_HISTORY_MESSAGES = 50;
 
+function truncateHistory<T>(messages: T[], max = MAX_HISTORY_MESSAGES): T[] {
+  if (messages.length <= max) return messages;
+  return messages.slice(messages.length - max);
+}
+
 type ErrorBody = {
   ok: false;
   error: string;
@@ -90,14 +95,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   const { messages, currentMessage } = parsed.data;
 
   // Bound the conversation context by truncating the oldest messages first.
-  const truncatedMessages =
-    messages.length > MAX_HISTORY_MESSAGES
-      ? messages.slice(messages.length - MAX_HISTORY_MESSAGES)
-      : messages;
-
-  const result = await orchestrateChatRequest(
-    { messages: truncatedMessages, currentMessage, correlationId },
-  );
+  const result = await orchestrateChatRequest({
+    messages: truncateHistory(messages),
+    currentMessage,
+    correlationId,
+  });
 
   if (result.ok) {
     return NextResponse.json(
@@ -116,5 +118,11 @@ export async function POST(request: Request): Promise<NextResponse> {
 }
 
 // Exported for unit testing without invoking Next.js request handling.
-export { createCorrelationId, errorResponse, statusForKind };
+export {
+  createCorrelationId,
+  errorResponse,
+  MAX_HISTORY_MESSAGES,
+  statusForKind,
+  truncateHistory,
+};
 export type { ErrorBody, SuccessBody };

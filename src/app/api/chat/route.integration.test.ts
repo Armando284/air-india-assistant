@@ -22,7 +22,7 @@ process.env.WEAVIATE_API_KEY = "test-weaviate-key";
 process.env.WEAVIATE_COLLECTION = "test-collection";
 
 import { WeaviateConfigurationError } from "@/lib/weaviate/client";
-import { POST } from "./route";
+import { MAX_HISTORY_MESSAGES, POST } from "./route";
 import type { SuccessBody } from "./route";
 import type { ChatRequestMessage, FlightResult } from "@/features/chat/types";
 import type { RetrievedChunk } from "@/features/knowledge/retrieval/types";
@@ -213,6 +213,45 @@ describe("POST /api/chat flight search and follow-up", () => {
         userMessage("u1", "Show flights from Delhi to Mumbai tomorrow"),
         assistantMessage("a1", "Flights found.", flights),
       ],
+      currentMessage: userMessage("u2", "What is the flight AI101?"),
+    });
+
+    expect(followUp.response.status).toBe(200);
+    expect(followUp.json.ok).toBe(true);
+    if (followUp.json.ok) {
+      expect(followUp.json.content).toContain("AI101");
+      expect(followUp.json.flightResults).toEqual(flights);
+    }
+  });
+
+  it("resolves a follow-up after truncating older history", async () => {
+    const search = await postChat({
+      messages: [],
+      currentMessage: userMessage(
+        "m1",
+        "Show flights from Delhi to Mumbai tomorrow",
+      ),
+    });
+    expect(search.response.status).toBe(200);
+    if (search.json.ok !== true) {
+      throw new Error("flight search expected to succeed");
+    }
+    const flights = search.json.flightResults ?? [];
+    expect(flights.length).toBeGreaterThan(0);
+
+    const filler = Array.from(
+      { length: MAX_HISTORY_MESSAGES + 10 },
+      (_, index) => userMessage(`filler-${index}`, "hello"),
+    );
+    const history = [
+      ...filler,
+      userMessage("u1", "Show flights from Delhi to Mumbai tomorrow"),
+      assistantMessage("a1", "Flights found.", flights),
+    ];
+    expect(history.length).toBeGreaterThan(MAX_HISTORY_MESSAGES);
+
+    const followUp = await postChat({
+      messages: history,
       currentMessage: userMessage("u2", "What is the flight AI101?"),
     });
 

@@ -12,7 +12,7 @@ SDK compatibility (OQ-001): generation uses `generateText` from `ai@7.1.2` with 
 
 ## 2. Request flow
 
-1. Route validates the body with `chatRequestSchema`, bounds history to 50 messages, and creates a correlation id (ORCHESTRATION-001).
+1. Route validates the body with `chatRequestSchema`, truncates history to the most recent 50 messages (dropping the oldest turns first, never the current message), and creates a correlation id (ORCHESTRATION-001, CONVERSATION-009).
 2. Orchestrator classifies intent from the latest user message plus bounded history (see §3).
 3. The selected path runs and returns a typed `OrchestratorResult`; the route maps it to the wire response (content, correlation id, optional `sources`, optional `flightResults`) or a controlled error.
 4. Every handled request is logged as one structured line with the correlation id, intent, and outcome — never message content, prompts, or secrets (ORCHESTRATION-008).
@@ -43,7 +43,7 @@ Assistant turns carry `metadata.flightResults` (bounded, Zod-validated, max 20) 
 
 | Kind | HTTP | Produced by |
 |---|---|---|
-| `invalid_request` | 400 | Route validation (bad JSON, schema, history bound) |
+| `invalid_request` | 400 | Route validation (bad JSON, schema, invalid role or `currentMessage`) |
 | `missing_configuration` | 503 | Missing server env or Weaviate collection config |
 | `provider_unavailable` | 503 | LLM provider failure/rate limit, empty model output is `unexpected_error` |
 | `retrieval_unavailable` | 503 | Weaviate/vectorizer/timeout during policy retrieval |

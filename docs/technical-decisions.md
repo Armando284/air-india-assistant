@@ -90,7 +90,7 @@ This is the decision log for the exercise. Update entries when implementation ch
 ## TD-014 — Server chat API endpoint with an isolated LLM provider adapter
 
 - **Status:** Accepted
-- **Decision:** Implement `POST /api/chat` that validates the request with `chatRequestSchema`, bounds history, and delegates generation to a server-only provider adapter (`src/lib/ai/model.ts`) wrapping `@ai-sdk/groq` + `ai` `generateText` with model `openai/gpt-oss-20b`. The UI calls the endpoint through a small client connector component.
+- **Decision:** Implement `POST /api/chat` that validates the request with `chatRequestSchema`, truncates history to the most recent 50 messages, and delegates generation to a server-only provider adapter (`src/lib/ai/model.ts`) wrapping `@ai-sdk/groq` + `ai` `generateText` with model `openai/gpt-oss-20b`. The UI calls the endpoint through a small client connector component.
 - **Context:** The chat shell needs a real assistant response while keeping credentials, the system prompt, and error handling server-side.
 - **Alternatives:** A `"use server"` action calling the adapter directly (skips the documented HTTP boundary); provider SDK used inline in the route (couples the route to one provider).
 - **Rationale:** An explicit adapter keeps the provider swappable and testable; a real HTTP endpoint is the boundary the later orchestrator (issue #19) will extend with RAG and flight routing.
@@ -108,7 +108,7 @@ This is the decision log for the exercise. Update entries when implementation ch
 ## TD-007 — Client-held conversation history
 
 - **Status:** Accepted
-- **Decision evidence:** Implemented in #27 and #23: the client connector forwards the bounded transcript to `POST /api/chat`, and the server validates roles/shape and rejects history above 50 messages (`src/app/api/chat/route.ts`, `src/features/chat/types.ts`), with unit and integration coverage.
+- **Decision evidence:** Implemented in #27, #23, and #52: the client connector forwards the transcript to `POST /api/chat`, the server validates roles/shape, and history above 50 messages is truncated by dropping the oldest turns first (`src/app/api/chat/route.ts`, `src/features/chat/types.ts`), with unit and integration coverage.
 - **Decision:** Keep conversation history in client session state and send bounded context to the server for each turn.
 - **Context:** Multi-turn context is required, but accounts and durable storage are not.
 - **Alternatives:** Database-backed conversation persistence; browser storage.
@@ -157,7 +157,7 @@ Replace **Proposed** with **Accepted** once the choice is implemented and verifi
 | TD-004 | Weaviate Cloud Free (`us-east-1`, 1 collection, 100k objects) | Accepted | Live cluster probe + Weaviate free-tier docs |
 | TD-005 | `text2vec-weaviate`, `Snowflake/snowflake-arctic-embed-l-v2.0`, 1024 dims, cosine | Accepted | Live sample embed (1024 dims) + `nearText` parity probe |
 | TD-006 | Mock fixtures in `src/features/flights/mock-flights.ts` (25 templates, 9 routes) | Accepted | Flight search unit tests (#18) |
-| TD-007 | Bounded client-held transcript; server rejects history above 50 messages | Accepted | `src/app/api/chat/route.ts`, `src/features/chat/types.ts`, route tests (#20, #23, #27) |
+| TD-007 | Bounded client-held transcript; server truncates history above 50 messages (oldest first) | Accepted | `src/app/api/chat/route.ts`, `src/features/chat/types.ts`, route tests (#20, #23, #27, #52) |
 | TD-008 | Superseded by TD-011 | Superseded | TD-011 implementation record |
 | TD-009 | Vitest + Testing Library | Accepted | Test configuration and `docs/testing-strategy.md` |
 | TD-010 | No auth / no booking | Accepted | Scope and UI disclosure |
