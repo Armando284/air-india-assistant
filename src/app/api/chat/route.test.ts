@@ -156,7 +156,7 @@ describe("POST /api/chat", () => {
     expect(orchestrateMock).not.toHaveBeenCalled();
   });
 
-  it("returns 400 when history exceeds the bound", async () => {
+  it("truncates oldest history when it exceeds the bound", async () => {
     const messages = Array.from({ length: 51 }, (_, index) => ({
       id: `msg-${index}`,
       role: "user",
@@ -166,8 +166,12 @@ describe("POST /api/chat", () => {
 
     const response = await callRoute({ messages, currentMessage: validRequest.currentMessage });
 
-    expect(response.status).toBe(400);
-    expect(orchestrateMock).not.toHaveBeenCalled();
+    expect(response.status).toBe(200);
+    expect(orchestrateMock).toHaveBeenCalledTimes(1);
+    const passedMessages = orchestrateMock.mock.calls[0][0].messages;
+    expect(passedMessages).toHaveLength(50);
+    expect(passedMessages[0].id).toBe("msg-1");
+    expect(passedMessages[49].id).toBe("msg-50");
   });
 
   it("accepts history exactly at the bound", async () => {

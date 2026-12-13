@@ -89,18 +89,14 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const { messages, currentMessage } = parsed.data;
 
-  // Bound the conversation context the server processes.
-  if (messages.length > MAX_HISTORY_MESSAGES) {
-    logValidationFailure(correlationId, "invalid_request");
-    return errorResponse(
-      "invalid_request",
-      "Conversation history is too long. Start a new conversation and try again.",
-      correlationId,
-    );
-  }
+  // Bound the conversation context by truncating the oldest messages first.
+  const truncatedMessages =
+    messages.length > MAX_HISTORY_MESSAGES
+      ? messages.slice(messages.length - MAX_HISTORY_MESSAGES)
+      : messages;
 
   const result = await orchestrateChatRequest(
-    { messages, currentMessage, correlationId },
+    { messages: truncatedMessages, currentMessage, correlationId },
   );
 
   if (result.ok) {
