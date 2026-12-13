@@ -56,5 +56,6 @@ Status meanings: `not-started`, `in-progress`, `verified`, or `investigation-req
 | #53 | fix(security): sanitize /api/health provider error messages | FOUNDATION-003, FOUNDATION-004, FOUNDATION-007, ORCHESTRATION-006 | M4 |
 | #54 | refactor(ui): remove development panels from the public homepage | CHAT-001, FOUNDATION-002, FOUNDATION-006, FOUNDATION-009 | M4 |
 | #55 | fix(chat): render assistant Markdown safely and readably | CHAT-005 | M4 |
+| #56 | fix(ai): surface truncated assistant responses instead of silent cutoff | CHAT-005, FOUNDATION-005 | M4 |
 
 No implementation issue may be considered complete unless it is linked to at least one stable requirement in this document or the feature specification.
