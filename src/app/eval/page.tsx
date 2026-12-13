@@ -60,7 +60,7 @@ export default function EvalPage() {
               </span>
             </div>
             <p className="mt-3 text-sm font-medium text-ink">{cases[i]?.query || "(empty query)"}</p>
-            <div className="mt-2 rounded-lg bg-paper px-3 py-2 text-xs text-ink-soft">
+            <div className="mt-2 max-h-40 overflow-y-auto rounded-lg bg-paper px-3 py-2 text-xs text-ink-soft break-words">
               {r.response}
             </div>
           </article>
