@@ -216,8 +216,8 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   if (isUser) {
     return (
       <li className="flex justify-end motion-safe:animate-[reveal-up_.45s_ease-out_both]">
-        <div className="max-w-[85%] rounded-xl border border-line bg-ink px-4 py-3 text-paper shadow-[0_1px_0_rgba(0,0,0,0.04)]">
-          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-paper/70">
+        <div className="max-w-[85%] rounded-xl border border-line bg-paper-raised px-4 py-3 text-ink shadow-[0_1px_0_rgba(0,0,0,0.04)]">
+          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-ink-soft">
             You
           </p>
           <p className="whitespace-pre-wrap break-words text-sm leading-6">
