@@ -13,5 +13,3 @@
   {"id":"empty1","category":"malformed","query":"","expectedIntent":"invalid","expectAnswer":false},
   {"id":"g1","category":"general","query":"Hello","expectedIntent":"general","expectAnswer":true}
 ]
-EOF
-echo done

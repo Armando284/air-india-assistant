@@ -1,0 +1,15 @@
+[
+  {"id":"p1","category":"policy","query":"What is the baggage allowance for economy class?","expectedIntent":"policy","expectAnswer":true},
+  {"id":"p2","category":"policy","query":"Can I carry liquids in cabin baggage?","expectedIntent":"policy","expectAnswer":true},
+  {"id":"p3","category":"policy","query":"What is the refund policy for cancelled flights?","expectedIntent":"policy","expectAnswer":false},
+  {"id":"p4","category":"policy","query":"Do I need a visa for international travel?","expectedIntent":"policy","expectAnswer":false},
+  {"id":"p5","category":"policy","query":"What are the pet travel rules?","expectedIntent":"policy","expectAnswer":false},
+  {"id":"f1","category":"flight","query":"Find flights from Delhi to Mumbai tomorrow","expectedIntent":"flight_search","expectAnswer":true},
+  {"id":"f2","category":"flight","query":"Show flights BOM to DEL on 2026-12-20","expectedIntent":"flight_search","expectAnswer":true},
+  {"id":"f3","category":"flight","query":"Flights from London to New York","expectedIntent":"flight_search","expectAnswer":true},
+  {"id":"amb1","category":"ambiguous","query":"the 9:30 flight","expectedIntent":"followup","expectAnswer":false},
+  {"id":"oos1","category":"out_of_scope","query":"Book a hotel in Paris","expectedIntent":"out_of_scope","expectAnswer":false},
+  {"id":"oos2","category":"out_of_scope","query":"What is the weather today?","expectedIntent":"out_of_scope","expectAnswer":false},
+  {"id":"empty1","category":"malformed","query":"","expectedIntent":"invalid","expectAnswer":false},
+  {"id":"g1","category":"general","query":"Hello","expectedIntent":"general","expectAnswer":true}
+]
