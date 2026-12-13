@@ -49,13 +49,15 @@ export default function EvalPage() {
         {results.map((r, i) => (
           <article key={r.id} className="rounded-2xl border border-line bg-paper-raised p-4 shadow-sm transition-all duration-300 ease-out">
             <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-soft">{r.id}</span>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${r.ok ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
-                {r.ok ? "OK" : "FAIL"} · {r.status} · {r.latency}ms
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink">{r.id}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r.ok ? "bg-emerald-200 text-emerald-900" : "bg-rose-200 text-rose-900"}`}>
+                {r.ok ? "PASS" : "FAIL"} · HTTP {r.status} · {r.latency}ms
               </span>
             </div>
-            <p className="mt-2 text-sm text-ink">{cases[i]?.query}</p>
-            <p className="mt-1 line-clamp-3 text-xs text-ink-soft">{r.response}</p>
+            <p className="mt-3 text-sm font-medium text-ink">{cases[i]?.query || "(empty query)"}</p>
+            <div className="mt-2 rounded-lg bg-paper px-3 py-2 text-xs text-ink-soft">
+              {r.response}
+            </div>
           </article>
         ))}
       </section>
