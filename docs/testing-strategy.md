@@ -2,7 +2,6 @@
 
 ## Test levels
 
-- **Component tests:** Composer behavior, duplicate-submit prevention, loading/error/retry states, new-chat confirmation, and safe message rendering.
 - **End-to-end tests:** One policy question, one flight search, one follow-up, one unsupported request, and one provider-unavailable scenario.
 
 ## Unit tests
@@ -29,6 +28,17 @@ Integration tests exercise interactions between application services through the
 - Provider failures (LLM unavailable, rate-limited).
 - Weaviate failures and unavailability.
 - Ingestion idempotency (re-run produces no duplicates).
+
+## Component tests
+
+Component tests render the chat UI in isolation (jsdom) with a mocked sendMessage. They cover:
+
+- Composer behavior: Enter sends, Shift+Enter does not submit.
+- Duplicate-submit prevention while a request is pending.
+- Loading, error, and retry states (provider-unavailable and generic failure with retry).
+- New-chat confirmation behavior (confirm before clearing; cancel restores).
+- Safe message rendering (no dangerous HTML).
+- Accessible labels and visible focus indicators for all controls.
 
 ## Deterministic fixtures
 
