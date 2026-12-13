@@ -13,7 +13,7 @@ export type ModelErrorKind =
   | "unexpected_error";
 
 export type ModelResult =
-  | { ok: true; content: string }
+  | { ok: true; content: string; truncated?: boolean }
   | { ok: false; kind: ModelErrorKind; message: string };
 
 export type GenerateAssistantResponseOptions = {
@@ -88,7 +88,7 @@ export async function generateAssistantResponse(
       model: groq(DEFAULT_GROQ_MODEL),
       system: systemPrompt,
       messages: toModelMessages(messages),
-      maxOutputTokens: 512,
+      maxOutputTokens: 1024,
     });
 
     const content = (result.text ?? "").trim();
@@ -96,7 +96,9 @@ export async function generateAssistantResponse(
       return unexpectedError();
     }
 
-    return { ok: true, content };
+    const truncated =
+      result.finishReason === "length" || result.finishReason === "interrupted";
+    return { ok: true, content, ...(truncated ? { truncated } : {}) };
   } catch {
     // Groq SDK failures (auth, rate limit, network, model error) are surfaced
     // to the UI as provider-unavailable so a retry is offered. No internals

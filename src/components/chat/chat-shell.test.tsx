@@ -200,6 +200,27 @@ describe("ChatShell", () => {
     expect(screen.getByText("Sources")).toBeTruthy();
   });
 
+  it("shows a truncation notice when the assistant response was shortened", async () => {
+    const sendMessage = vi.fn().mockResolvedValue({
+      ok: true,
+      content: "Cabin baggage allowance is one piece.",
+      truncated: true,
+    });
+
+    render(<ChatShell sendMessage={sendMessage} />);
+    fireEvent.change(screen.getByLabelText("Message"), {
+      target: { value: "What is the cabin baggage allowance?" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText(/shortened due to length limits/i)).toBeTruthy();
+    expect(screen.getByText(/Ask a follow-up for more details\./i)).toBeTruthy();
+  });
+
   it("renders sample flight results with the mock-data label", async () => {
     const sendMessage = vi.fn().mockResolvedValue({
       ok: true,

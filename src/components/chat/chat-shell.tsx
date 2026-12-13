@@ -32,6 +32,7 @@ type SendResult =
       content: string;
       sources?: ChatSourceReference[];
       flightResults?: FlightResult[];
+      truncated?: boolean;
     }
   | { ok: false; kind: "provider_unavailable" | "error" };
 
@@ -182,6 +183,11 @@ function MessageBubble({ message }: { message: ChatMessage }) {
             </ul>
           </div>
         ) : null}
+        {!isUser && message.truncated ? (
+          <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            The assistant response was shortened due to length limits. Ask a follow-up for more details.
+          </p>
+        ) : null}
       </div>
     </li>
   );
@@ -225,6 +231,7 @@ export function ChatShell({ sendMessage = defaultSendMessage }: ChatShellProps) 
           role: "assistant",
           content: result.content,
           createdAt: new Date().toISOString(),
+          ...(result.truncated ? { truncated: true } : {}),
           ...(result.sources?.length || result.flightResults?.length
             ? {
                 metadata: {

@@ -60,7 +60,7 @@ describe("generateAssistantResponse", () => {
         model: { provider: "groq", model: DEFAULT_GROQ_MODEL },
         system: expect.any(String),
         messages: [{ role: "user", content: userMessage.content }],
-        maxOutputTokens: 512,
+        maxOutputTokens: 1024,
       }),
     );
   });
@@ -125,6 +125,59 @@ describe("generateAssistantResponse", () => {
       ok: false,
       kind: "unexpected_error",
       message: "The assistant returned an empty response. Please try again.",
+    });
+  });
+
+  it("marks the response as truncated when the model hits the output token limit", async () => {
+    generateTextMock.mockResolvedValue({
+      text: "Cabin baggage allowance is one piece.",
+      finishReason: "length",
+    });
+
+    const result = await generateAssistantResponse({
+      messages: [userMessage],
+      correlationId: "corr-5",
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      content: "Cabin baggage allowance is one piece.",
+      truncated: true,
+    });
+  });
+
+  it("does not mark the response as truncated on a normal completion", async () => {
+    generateTextMock.mockResolvedValue({
+      text: "Cabin baggage allowance is one piece.",
+      finishReason: "stop",
+    });
+
+    const result = await generateAssistantResponse({
+      messages: [userMessage],
+      correlationId: "corr-6",
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      content: "Cabin baggage allowance is one piece.",
+    });
+  });
+
+  it("marks the response as truncated when generation is interrupted", async () => {
+    generateTextMock.mockResolvedValue({
+      text: "Cabin baggage allowance",
+      finishReason: "interrupted",
+    });
+
+    const result = await generateAssistantResponse({
+      messages: [userMessage],
+      correlationId: "corr-7",
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      content: "Cabin baggage allowance",
+      truncated: true,
     });
   });
 });

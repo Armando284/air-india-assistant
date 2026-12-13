@@ -52,6 +52,7 @@ export const chatMessageSchema = z.object({
   role: chatRoleSchema,
   content: z.string().trim().min(1),
   createdAt: z.string().datetime(),
+  truncated: z.boolean().optional(),
   metadata: chatMessageMetadataSchema.optional(),
 });
 

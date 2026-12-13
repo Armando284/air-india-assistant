@@ -52,6 +52,7 @@ export type OrchestratorResult =
       intent: IntentKind;
       sources?: ChatSourceReference[];
       flightResults?: FlightResult[];
+      truncated?: boolean;
     }
   | { ok: false; kind: OrchestratorErrorKind; message: string; intent?: IntentKind };
 
@@ -160,6 +161,7 @@ async function handlePolicy(
     ok: true,
     content: grounded.content,
     intent: "policy",
+    ...(grounded.truncated ? { truncated: true } : {}),
     sources: toSourceReferences(retrieval.chunks),
   };
 }
@@ -288,7 +290,12 @@ export async function orchestrateChatRequest(
           correlationId,
         });
         result = generated.ok
-          ? { ok: true, content: generated.content, intent: "general" }
+          ? {
+              ok: true,
+              content: generated.content,
+              intent: "general",
+              ...(generated.truncated ? { truncated: true } : {}),
+            }
           : modelErrorResult(generated, "general");
         break;
       }

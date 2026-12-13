@@ -29,6 +29,7 @@ type SuccessBody = {
   correlationId: string;
   sources?: ChatSourceReference[];
   flightResults?: FlightResult[];
+  truncated?: boolean;
 };
 
 function createCorrelationId(): string {
@@ -107,6 +108,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         ok: true,
         content: result.content,
         correlationId,
+        ...(result.truncated ? { truncated: true } : {}),
         ...(result.sources ? { sources: result.sources } : {}),
         ...(result.flightResults ? { flightResults: result.flightResults } : {}),
       },

@@ -118,6 +118,25 @@ describe("POST /api/chat with mocked LLM provider", () => {
     );
   });
 
+  it("flags truncated policy responses when the model hits the output limit", async () => {
+    mocks.generateText.mockResolvedValue({
+      text: "Cabin baggage allowance is one piece.",
+      finishReason: "length",
+    });
+
+    const { response, json } = await postChat({
+      messages: [],
+      currentMessage: userMessage("m1", "What is the cabin baggage allowance?"),
+    });
+
+    expect(response.status).toBe(200);
+    expect(json.ok).toBe(true);
+    if (json.ok) {
+      expect(json.content).toBe("Cabin baggage allowance is one piece.");
+      expect(json.truncated).toBe(true);
+    }
+  });
+
   it("returns a controlled provider_unavailable error when the LLM fails", async () => {
     mocks.generateText.mockRejectedValue(
       new Error("Groq rate limit exceeded"),
