@@ -37,7 +37,7 @@ export default function EvalPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
       <h1 className="text-2xl font-semibold">Evaluation runner</h1>
-      <button onClick={run} disabled={running} className="mt-4 rounded bg-amber-600 px-4 py-2 text-white disabled:opacity-50">
+      <button onClick={run} disabled={running} className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised disabled:cursor-not-allowed disabled:opacity-40">
         {running ? "Running..." : "Run evaluation"}
       </button>
       <pre className="mt-6 whitespace-pre-wrap text-xs">{JSON.stringify(results, null, 2)}</pre>
