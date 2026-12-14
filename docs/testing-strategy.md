@@ -105,3 +105,42 @@ Weaviate calls), so `pnpm test` stays deterministic.
 Tests cover hit, miss, unexpected source, abstention-with-sources, and
 unavailable retrieval, plus one HTTP-level fixture test with a mocked chat
 response body that includes `sources`.
+
+## Answer-quality review rubric
+
+Deterministic substring and structured-field checks cannot judge whether a
+policy paraphrase preserved a qualifier (cabin, route, or fare brand). The
+review rubric (`src/features/evaluation/review-rubric.ts`) documents a manual
+review method with three ratings — correct, incomplete, incorrect — applied
+only to policy answers:
+
+- **correct**: answer fully and accurately addresses the question, preserves
+  every qualifier (cabin class, route, fare brand, dates, units), contains no
+  unsupported details, and agrees with cited sources.
+- **incomplete**: answer partially addresses the question but omits qualifiers
+  or expected details, is vague, or is missing expected source citations;
+  contains no incorrect claims.
+- **incorrect**: answer contains wrong facts, unsupported details, or
+  contradicts cited sources; invents policy information not stated in the
+  evidence.
+
+Review results are stored as an optional artifact
+(`output/eval-review.json`) that the dashboard can display when present and
+must omit when absent.
+
+### Model-assisted judge limitations
+
+The optional model-assisted judge (`src/features/evaluation/judge.ts`) is a
+separate module from `generateAssistantResponse` in `src/lib/ai/model.ts`:
+
+- Off unless an explicit `enabled` flag is true.
+- Pinned to `JUDGE_MODEL` ("openai/gpt-oss-20b") and `JUDGE_TEMPERATURE`
+  (0.2), recorded in the report only when the judge actually ran.
+- Labeled `modelAssisted` in the UI and report; results are advisory, not
+  ground truth.
+- Unable to flip a deterministic fail into a pass — deterministic checks are
+  the gate for pass/fail.
+- Skips cleanly when no GROQ_API_KEY is configured; uses the existing Groq
+  integration (no paid judge API).
+- The default `pnpm test` path stays deterministic and never calls the model
+  client; quality is recorded as "not-reviewed" rather than inventing a score.
