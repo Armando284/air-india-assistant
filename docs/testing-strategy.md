@@ -144,3 +144,22 @@ separate module from `generateAssistantResponse` in `src/lib/ai/model.ts`:
   integration (no paid judge API).
 - The default `pnpm test` path stays deterministic and never calls the model
   client; quality is recorded as "not-reviewed" rather than inventing a score.
+
+## Evaluation runner states
+
+The eval runner (`src/app/eval/page.tsx`) cycles through four states:
+
+- **idle**: Ready to start a run. The "Run evaluation" button is enabled.
+- **running**: A run is in progress. The button changes to "Cancel" and a
+  second click is ignored.
+- **cancelled**: The run was cancelled by the operator. Completed case results
+  remain on screen; later cases are not executed. The button returns to
+  "Run evaluation".
+- **dataset_error**: The dataset failed to load or failed schema validation.
+  A visible error message is shown and the button returns to "Run evaluation".
+
+Per-case outcomes are one of: PASS (all deterministic checks held), FAIL (a
+deterministic check failed), INFRASTRUCTURE (network/5xx/provider failure —
+not a wrong answer), or CANCELLED (run was aborted before the case completed).
+PASS/FAIL is driven by the deterministic scorer, not by the HTTP `ok` field.
+

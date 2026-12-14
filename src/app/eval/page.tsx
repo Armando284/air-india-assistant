@@ -1,124 +1,381 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useRef, useState } from "react";
 
-import { useState } from "react";
+import { scoreCase } from "@/features/evaluation/score-case";
+import { evalDatasetSchema, type EvalCase } from "@/features/evaluation/dataset.schema";
 
-type Case = { id: string; category: string; expectedIntent: string; query: string };
+type RawCase = {
+  id: string;
+  category: string;
+  expectedIntent: string;
+  turns: Array<{ content: string }>;
+};
 
-type RawCase = { id: string; category: string; expectedIntent: string; turns: Array<{ content: string }> };
+type Dataset = { version: string; cases: RawCase[] };
 
-type Dataset = { version: string; cases: Case[] };
+type Outcome = "pass" | "fail" | "infrastructure" | "cancelled";
 
-type Result = { id: string; status: number | string; ok: boolean; latency: number; response: string };
+type CaseResult = {
+  id: string;
+  category: string;
+  query: string;
+  expectedOutcome: string;
+  status: number | string;
+  outcome: Outcome;
+  reason: string;
+  latency: number;
+  correlationId?: string;
+};
+
+type RunState = "idle" | "running" | "cancelled" | "dataset_error";
+
+function buildExpectedOutcome(caze: EvalCase): string {
+  const parts: string[] = [];
+  parts.push(`intent: ${caze.expectedIntent}`);
+
+  if (caze.expectHttpStatus != null) {
+    parts.push(`expect HTTP ${caze.expectHttpStatus}`);
+  }
+  if (caze.expectAbstention === true) {
+    parts.push(`abstain: ${caze.abstentionBehavior ?? "no answer"}`);
+  }
+  const expectedFlightNumbers = caze.expectedFlightNumbers;
+  if (expectedFlightNumbers != null && expectedFlightNumbers.length > 0) {
+    parts.push(`flights: ${expectedFlightNumbers.join(", ")}`);
+  }
+  if (caze.expectNoFlights === true) {
+    parts.push("no flights");
+  }
+  const requiredFacts = caze.requiredFacts;
+  if (requiredFacts != null && requiredFacts.length > 0) {
+    parts.push(`facts: ${requiredFacts.join(", ")}`);
+  }
+  const expectedSourceIds = caze.expectedSourceIds;
+  if (expectedSourceIds != null && expectedSourceIds.length > 0) {
+    parts.push(`sources: ${expectedSourceIds.join(", ")}`);
+  }
+  const forbiddenClaims = caze.forbiddenClaims;
+  if (forbiddenClaims != null && forbiddenClaims.length > 0) {
+    parts.push(`no: ${forbiddenClaims.join(", ")}`);
+  }
+
+  return parts.join("; ");
+}
+
+function outcomeLabel(outcome: Outcome): string {
+  switch (outcome) {
+    case "pass":
+      return "PASS";
+    case "fail":
+      return "FAIL";
+    case "infrastructure":
+      return "INFRASTRUCTURE";
+    case "cancelled":
+      return "CANCELLED";
+  }
+}
+
+function outcomeColor(outcome: Outcome): string {
+  switch (outcome) {
+    case "pass":
+      return "bg-emerald-200 text-emerald-900";
+    case "fail":
+      return "bg-rose-200 text-rose-900";
+    case "infrastructure":
+      return "bg-amber-200 text-amber-900";
+    case "cancelled":
+      return "bg-slate-200 text-slate-900";
+  }
+}
 
 export default function EvalPage() {
-  const [running, setRunning] = useState(false);
-  const [results, setResults] = useState<Result[]>([]);
-  const [cases, setCases] = useState<Case[]>([]);
+  const [runState, setRunState] = useState<RunState>("idle");
+  const [results, setResults] = useState<CaseResult[]>([]);
   const [version, setVersion] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const cancelledRef = useRef(false);
 
-  async function run() {
-    setRunning(true);
-    setResults([]);
-    try {
-      await runSuite();
-    } catch (e) {
-      // Safety net: a run failure must never leave the button stuck on "Running...".
-      setResults((prev) => [
-        ...prev,
-        { id: "runner", status: "error", ok: false, latency: 0, response: String(e) },
-      ]);
-    } finally {
-      setRunning(false);
-    }
-  }
+  const isRunning = runState === "running";
 
-  async function runSuite() {
-    let res: Response;
-    try {
-      res = await fetch("/eval-dataset.json", { cache: "no-store" });
-    } catch (e) {
-      setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: String(e) }]);
-      return;
-    }
-    if (!res.ok) {
-      setResults([{ id: "loader", status: res.status, ok: false, latency: 0, response: `Dataset request failed with HTTP ${res.status}` }]);
-      return;
-    }
-    let raw: unknown;
-    try {
-      raw = await res.json();
-    } catch (e) {
-      setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: `Failed to parse dataset: ${String(e)}` }]);
-      return;
-    }
-    if (
-      !raw ||
-      typeof raw !== "object" ||
-      !Array.isArray((raw as { cases?: unknown }).cases)
-    ) {
-      setResults([{ id: "loader", status: "error", ok: false, latency: 0, response: "Dataset has an unexpected shape." }]);
-      return;
-    }
-    const dataset = raw as { version?: string; cases: RawCase[] };
-    const data: Dataset = {
-      version: dataset.version ?? "",
-      cases: dataset.cases.map((c) => ({
-        id: c.id,
-        category: c.category,
-        expectedIntent: c.expectedIntent,
-        query: c.turns[c.turns.length - 1].content,
-      })),
-    };
-    setVersion(data.version);
-    setCases(data.cases);
-    const out: Result[] = [];
-    for (const c of data.cases) {
-      const start = performance.now();
+  const runSuite = useCallback(
+    async (signal: AbortSignal): Promise<void> => {
+      // Load the canonical dataset through the versioned file.
+      let res: Response;
       try {
-        const r = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: [], currentMessage: { role: "user", content: c.query, id: c.id, createdAt: new Date().toISOString() } }),
-        });
-        const json = (await r.json()) as { ok: boolean; content?: string; error?: string };
-        out.push({ id: c.id, status: r.status, ok: json.ok, latency: Math.round(performance.now() - start), response: json.content ?? json.error ?? "" });
+        res = await fetch("/eval-dataset.json", { cache: "no-store", signal });
       } catch (e) {
-        out.push({ id: c.id, status: "error", ok: false, latency: Math.round(performance.now() - start), response: String(e) });
+        if (signal.aborted) {
+          return;
+        }
+        throw e;
       }
-      setResults([...out]);
+      if (!res.ok) {
+        throw new Error(`Dataset request failed with HTTP ${res.status}`);
+      }
+      let raw: unknown;
+      try {
+        raw = await res.json();
+      } catch (e) {
+        if (signal.aborted) {
+          return;
+        }
+        throw new Error(`Failed to parse dataset: ${String(e)}`);
+      }
+      if (
+        !raw ||
+        typeof raw !== "object" ||
+        !Array.isArray((raw as { cases?: unknown }).cases)
+      ) {
+        throw new Error("Dataset has an unexpected shape.");
+      }
+
+      const parsedDataset = raw as { version?: string; cases: RawCase[] };
+      const data: Dataset = {
+        version: parsedDataset.version ?? "",
+        // Preserve all fields from each raw case so the dataset schema
+        // validation sees requiredFacts, expectedSourceIds, etc.
+        cases: parsedDataset.cases.map((c) => ({ ...c })),
+      };
+
+      // Validate against the versioned dataset schema.
+      const parsed = evalDatasetSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new Error(
+          `Dataset schema validation failed: ${parsed.error
+            .issues.map((i) => i.message)
+            .join(", ")}`,
+        );
+      }
+
+      const evalCases = parsed.data.cases;
+      setVersion(data.version);
+
+      const out: CaseResult[] = [];
+      for (const caze of evalCases) {
+        if (signal.aborted) {
+          break;
+        }
+
+        const query = caze.turns[caze.turns.length - 1].content;
+        const expectedOutcome = buildExpectedOutcome(caze);
+        const start = performance.now();
+
+        try {
+          const r = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal,
+            body: JSON.stringify({
+              messages: [],
+              currentMessage: {
+                role: "user",
+                content: query,
+                id: caze.id,
+                createdAt: new Date().toISOString(),
+              },
+            }),
+          });
+
+          const latency = Math.round(performance.now() - start);
+          const json = (await r.json()) as {
+            ok: boolean;
+            content?: string;
+            error?: string;
+            sources?: Array<{ title: string; url: string; snippet?: string }>;
+            correlationId?: string;
+          };
+
+          // Infrastructure failures (5xx provider/retrieval) are not quality
+          // fails — a 503 is infrastructure, not a wrong policy answer.
+          if (r.status >= 500) {
+            out.push({
+              id: caze.id,
+              category: caze.category,
+              query,
+              expectedOutcome,
+              status: r.status,
+              outcome: "infrastructure",
+              reason: json.error ?? `HTTP ${r.status}`,
+              latency,
+              correlationId: json.correlationId,
+            });
+            setResults([...out]);
+            continue;
+          }
+
+          const observed = {
+            status: r.status,
+            content: json.content,
+            sources: json.sources,
+            correlationId: json.correlationId,
+          };
+
+          // Drive PASS/FAIL from the deterministic scorer, not from json.ok.
+          const score = scoreCase(caze, observed);
+
+          const outcome: Outcome = score.pass ? "pass" : "fail";
+          const reason = score.pass
+            ? "All checks passed"
+            : score.checks
+                .filter((c) => !c.pass)
+                .map((c) => `${c.name}: ${c.reason ?? "failed"}`)
+                .join("; ");
+
+          out.push({
+            id: caze.id,
+            category: caze.category,
+            query,
+            expectedOutcome,
+            status: r.status,
+            outcome,
+            reason,
+            latency,
+            correlationId: json.correlationId,
+          });
+        } catch (e) {
+          if (signal.aborted) {
+            break;
+          }
+
+          const latency = Math.round(performance.now() - start);
+          out.push({
+            id: caze.id,
+            category: caze.category,
+            query,
+            expectedOutcome,
+            status: "error",
+            outcome: "infrastructure",
+            reason: String(e),
+            latency,
+          });
+        }
+
+        setResults([...out]);
+      }
+    },
+    [setVersion],
+  );
+
+  const cancel = useCallback(() => {
+    if (!isRunning) {
+      return;
     }
-  }
+    cancelledRef.current = true;
+    abortRef.current?.abort();
+  }, [isRunning]);
+
+  const run = useCallback(async () => {
+    if (isRunning) {
+      return; // ignore second click while a run is active
+    }
+
+    cancelledRef.current = false;
+    abortRef.current = new AbortController();
+    setRunState("running");
+    setResults([]);
+
+    let datasetError: unknown = null;
+
+    try {
+      await runSuite(abortRef.current.signal);
+    } catch (e) {
+      datasetError = e;
+    } finally {
+      abortRef.current = null;
+      const wasCancelled = cancelledRef.current;
+      cancelledRef.current = false;
+      if (datasetError) {
+        // Dataset load failure: show a visible error and return the button
+        // to "Run evaluation".
+        setRunState("dataset_error");
+        setResults([
+          {
+            id: "loader",
+            category: "",
+            query: "",
+            expectedOutcome: "",
+            status: "error",
+            outcome: "infrastructure",
+            reason: String(datasetError),
+            latency: 0,
+          },
+        ]);
+      } else if (wasCancelled) {
+        setRunState("cancelled");
+      } else {
+        setRunState("idle");
+      }
+    }
+  }, [isRunning, runSuite]);
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-10">
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Evaluation runner</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">
+          Evaluation runner
+        </h1>
         <p className="mt-1 text-sm text-ink-soft">
           Run the curated dataset against the chat API.
           {version ? ` · Dataset version ${version}` : null}
         </p>
       </header>
       <div className="flex items-center gap-3">
-        <Link href="/" className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised">Back</Link>
-        <button onClick={run} disabled={running} className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised disabled:cursor-not-allowed disabled:opacity-40">
-        {running ? "Running..." : "Run evaluation"}
-      </button>
+        <Link
+          href="/"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised"
+        >
+          Back
+        </Link>
+        {isRunning ? (
+          <button
+            onClick={cancel}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised"
+          >
+            Cancel
+          </button>
+        ) : (
+          <button
+            onClick={run}
+            disabled={isRunning}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper-raised disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Run evaluation
+          </button>
+        )}
+        {runState === "cancelled" && (
+          <span className="text-xs text-ink-soft">
+            Run cancelled — completed results are shown above.
+          </span>
+        )}
       </div>
       <section className="mt-8 grid gap-4">
-        {results.map((r, i) => (
-          <article key={r.id} className="rounded-2xl border border-line bg-paper-raised p-4 shadow-sm transition-all duration-300 ease-out">
+        {results.map((r) => (
+          <article
+            key={r.id}
+            className="rounded-2xl border border-line bg-paper-raised p-4 shadow-sm transition-all duration-300 ease-out"
+          >
             <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink">{r.id}</span>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r.ok ? "bg-emerald-200 text-emerald-900" : "bg-rose-200 text-rose-900"}`}>
-                {r.ok ? "PASS" : "FAIL"} · HTTP {r.status} · {r.latency}ms
+              <span
+                className="font-mono text-xs font-bold uppercase tracking-wider text-ink"
+              >
+                {r.id}
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${outcomeColor(r.outcome)}`}
+              >
+                {outcomeLabel(r.outcome)} · HTTP {r.status} · {r.latency}ms
+                {r.correlationId ? ` · corr: ${r.correlationId}` : null}
               </span>
             </div>
-            <p className="mt-3 text-sm font-medium text-ink">{cases[i]?.query || "(empty query)"}</p>
-            <div className="mt-2 max-h-40 overflow-y-auto rounded-lg bg-paper px-3 py-2 text-xs text-ink-soft break-words">
-              {r.response}
-            </div>
+            <p className="mt-1 text-sm text-ink-soft">
+              Query: {r.query}
+            </p>
+            <p className="mt-1 text-sm text-ink-soft">
+              Expected: {r.expectedOutcome}
+            </p>
+            <p className="mt-1 text-sm text-ink-soft">Reason: {r.reason}</p>
           </article>
         ))}
       </section>
