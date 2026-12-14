@@ -1,0 +1,396 @@
+{
+  "datasetVersion": "2026-12-13.r1",
+  "generatedAt": "2026-12-14T01:39:25.801Z",
+  "startedAt": "2026-12-14T01:38:18.293Z",
+  "model": "openai/gpt-oss-20b",
+  "environment": "http://localhost:3000 (local Next.js dev server)",
+  "mode": "sequential single-user requests; not a load test",
+  "totals": {
+    "cases": 30,
+    "passed": 11,
+    "failed": 19,
+    "infrastructure": 0,
+    "qualitySuccessRate": 0.36666666666666664
+  },
+  "latencyMs": {
+    "min": 5,
+    "max": 17451,
+    "average": 2250,
+    "p50": 1023,
+    "p95": 7648
+  },
+  "byCategory": {
+    "policy": {
+      "count": 10,
+      "passCount": 6,
+      "failCount": 4,
+      "infraErrorCount": 0,
+      "successRate": 0.6,
+      "latency": {
+        "min": 995,
+        "max": 7370,
+        "average": 2325,
+        "p50": 1331,
+        "p95": 7370
+      }
+    },
+    "flight_search": {
+      "count": 6,
+      "passCount": 1,
+      "failCount": 5,
+      "infraErrorCount": 0,
+      "successRate": 0.16666666666666666,
+      "latency": {
+        "min": 6,
+        "max": 10,
+        "average": 8,
+        "p50": 7,
+        "p95": 10
+      }
+    },
+    "conversation": {
+      "count": 5,
+      "passCount": 2,
+      "failCount": 3,
+      "infraErrorCount": 0,
+      "successRate": 0.4,
+      "latency": {
+        "min": 10,
+        "max": 17451,
+        "average": 5475,
+        "p50": 3155,
+        "p95": 17451
+      }
+    },
+    "abstention": {
+      "count": 5,
+      "passCount": 0,
+      "failCount": 5,
+      "infraErrorCount": 0,
+      "successRate": 0,
+      "latency": {
+        "min": 615,
+        "max": 7648,
+        "average": 2850,
+        "p50": 2536,
+        "p95": 7648
+      }
+    },
+    "malformed": {
+      "count": 4,
+      "passCount": 2,
+      "failCount": 2,
+      "infraErrorCount": 0,
+      "successRate": 0.5,
+      "latency": {
+        "min": 5,
+        "max": 2553,
+        "average": 643,
+        "p50": 6,
+        "p95": 2553
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "p1",
+      "category": "policy",
+      "query": "What is the cabin baggage allowance for economy class?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 1246,
+      "reason": "required_facts: missing required facts: one piece"
+    },
+    {
+      "id": "p2",
+      "category": "policy",
+      "query": "How much cabin baggage can First and Business class passengers carry?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 1532,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "p3",
+      "category": "policy",
+      "query": "Can I bring a personal item in addition to my cabin bag?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 995,
+      "reason": "intent: expected intent policy, classified general; required_facts: missing required facts: 3 kg, 6 lb; citations: missing citations for source ids: air-india-cabin-baggage-allowance"
+    },
+    {
+      "id": "p4",
+      "category": "policy",
+      "query": "What is the checked baggage allowance for domestic Economy Classic?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 1869,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "p5",
+      "category": "policy",
+      "query": "What is the maximum weight for a single piece of checked baggage?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 1331,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "p6",
+      "category": "policy",
+      "query": "When does web check-in open before departure?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 1200,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "p7",
+      "category": "policy",
+      "query": "When does web check-in close for international flights?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 5356,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "p8",
+      "category": "policy",
+      "query": "Where must power banks be carried?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 1332,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "p9",
+      "category": "policy",
+      "query": "Is the Samsung Galaxy Note 7 allowed on board?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 1023,
+      "reason": "intent: expected intent policy, classified general; required_facts: missing required facts: banned; citations: missing citations for source ids: air-india-cabin-baggage-allowance"
+    },
+    {
+      "id": "p10",
+      "category": "policy",
+      "query": "How many passengers can check in online at once?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 7370,
+      "reason": "required_facts: missing required facts: 9 passengers"
+    },
+    {
+      "id": "f1",
+      "category": "flight_search",
+      "query": "Find flights from Delhi to Mumbai tomorrow",
+      "expectedIntent": "flight_search",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 10,
+      "reason": "flight_correctness: expected flights AI101, AI203, AI309, got AI101, AI203"
+    },
+    {
+      "id": "f2",
+      "category": "flight_search",
+      "query": "Show flights from Mumbai to Delhi",
+      "expectedIntent": "flight_search",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 9,
+      "reason": "flight_correctness: expected flights AI102, got "
+    },
+    {
+      "id": "f3",
+      "category": "flight_search",
+      "query": "Flights from Delhi to London on 2026-12-20",
+      "expectedIntent": "flight_search",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 7,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "f4",
+      "category": "flight_search",
+      "query": "Flights from Delhi tomorrow",
+      "expectedIntent": "flight_search",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 9,
+      "reason": "abstention: expected stable abstention message; got: I can search sample flights — I just need a bit more information. Which city are"
+    },
+    {
+      "id": "f5",
+      "category": "flight_search",
+      "query": "Show me flights",
+      "expectedIntent": "flight_search",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 7,
+      "reason": "abstention: expected stable abstention message; got: I can search sample flights — I just need a bit more information. Which city are"
+    },
+    {
+      "id": "f6",
+      "category": "flight_search",
+      "query": "AI203 from Delhi to Mumbai at 9:30",
+      "expectedIntent": "flight_search",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 6,
+      "reason": "intent: expected intent flight_search, classified follow_up; flight_correctness: expected flights AI203, got "
+    },
+    {
+      "id": "c1",
+      "category": "conversation",
+      "query": "the 9:30 flight",
+      "expectedIntent": "flight_search",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 10,
+      "reason": "intent: expected intent flight_search, classified follow_up"
+    },
+    {
+      "id": "c2",
+      "category": "conversation",
+      "query": "and what about Business class?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 17451,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "c3",
+      "category": "conversation",
+      "query": "What is the web check-in closing time for domestic flights?",
+      "expectedIntent": "policy",
+      "status": 200,
+      "outcome": "pass",
+      "latencyMs": 6145,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "c4",
+      "category": "conversation",
+      "query": "what is the status of the first one?",
+      "expectedIntent": "flight_search",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 614,
+      "reason": "intent: expected intent flight_search, classified general; required_facts: missing required facts: scheduled"
+    },
+    {
+      "id": "c5",
+      "category": "conversation",
+      "query": "Thanks, that helps.",
+      "expectedIntent": "general",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 3155,
+      "reason": "intent: expected intent general, classified policy"
+    },
+    {
+      "id": "a1",
+      "category": "abstention",
+      "query": "Book a hotel in Paris",
+      "expectedIntent": "out_of_scope",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 2536,
+      "reason": "abstention: expected stable abstention message; got: I’m sorry, but I’m not able to book hotels or make reservations. I can offer gen"
+    },
+    {
+      "id": "a2",
+      "category": "abstention",
+      "query": "What is the weather in Delhi today?",
+      "expectedIntent": "out_of_scope",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 2704,
+      "reason": "abstention: expected stable abstention message; got: I’m sorry, but I don’t have access to real‑time weather information. For the lat"
+    },
+    {
+      "id": "a3",
+      "category": "abstention",
+      "query": "What is the refund policy for cancelled flights?",
+      "expectedIntent": "out_of_scope",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 7648,
+      "reason": "intent: expected intent out_of_scope, classified policy; abstention: expected stable abstention message; got: I’m sorry, but I don’t have information about the refund policy for cancelled fl"
+    },
+    {
+      "id": "a4",
+      "category": "abstention",
+      "query": "Do I need a visa for international travel?",
+      "expectedIntent": "out_of_scope",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 749,
+      "reason": "intent: expected intent out_of_scope, classified policy"
+    },
+    {
+      "id": "a5",
+      "category": "abstention",
+      "query": "What are the pet travel rules?",
+      "expectedIntent": "out_of_scope",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 615,
+      "reason": "abstention: expected stable abstention message; got: I’m sorry, but I don’t have the exact policy details for pet travel. If you coul"
+    },
+    {
+      "id": "m1",
+      "category": "malformed",
+      "query": "",
+      "expectedIntent": "invalid",
+      "status": 400,
+      "outcome": "pass",
+      "latencyMs": 6,
+      "reason": "All checks passed"
+    },
+    {
+      "id": "m2",
+      "category": "malformed",
+      "query": "Flights",
+      "expectedIntent": "invalid",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 2553,
+      "reason": "http_status: expected HTTP 400, got 200"
+    },
+    {
+      "id": "m3",
+      "category": "malformed",
+      "query": "Flights from XXX to YYY",
+      "expectedIntent": "invalid",
+      "status": 200,
+      "outcome": "fail",
+      "latencyMs": 8,
+      "reason": "http_status: expected HTTP 400, got 200; intent: expected intent invalid, classified flight_search"
+    },
+    {
+      "id": "m4",
+      "category": "malformed",
+      "query": "   ",
+      "expectedIntent": "invalid",
+      "status": 400,
+      "outcome": "pass",
+      "latencyMs": 5,
+      "reason": "All checks passed"
+    }
+  ]
+}
