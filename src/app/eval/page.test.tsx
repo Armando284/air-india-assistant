@@ -1,10 +1,17 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EvalPage from "./page";
 
 const fetchMock = vi.fn();
+
+function statValue(label: string): string | null {
+  return (
+    screen.getByText(label).parentElement?.querySelector("dd")?.textContent ??
+    null
+  );
+}
 
 const validDataset = {
   version: "test-1",
@@ -50,12 +57,14 @@ function chatResponse(options: {
   error?: string;
   status?: number;
   correlationId?: string;
+  sources?: Array<{ title: string; url: string; snippet?: string }>;
 }): Response {
   return new Response(
     JSON.stringify({
       ok: options.ok,
       content: options.content,
       error: options.error,
+      sources: options.sources,
       correlationId: options.correlationId || "corr-test",
     }),
     {
@@ -76,6 +85,77 @@ afterEach(() => {
 });
 
 describe("EvalPage", () => {
+  it("shows an empty state with no pass rate or latency before a run", () => {
+    render(<EvalPage />);
+
+    expect(screen.getByText("No evaluation run yet.")).toBeTruthy();
+    expect(screen.queryByText("Run summary")).toBeNull();
+    expect(screen.queryByText("Quality success")).toBeNull();
+    expect(screen.queryByText("p50")).toBeNull();
+    expect(screen.queryByText("openai/gpt-oss-20b")).toBeNull();
+  });
+
+  it("shows a run summary computed from the completed results", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(validDataset), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        chatResponse({
+          ok: true,
+          content: "Economy passengers may carry one bag up to 7 kg / 15 lb.",
+          correlationId: "corr-1",
+          sources: [
+            {
+              title: "Cabin Baggage Allowance",
+              url: "https://www.airindia.com/in/en/travel-information/baggage-guidelines/cabin-baggage.html",
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(
+        chatResponse({
+          ok: true,
+          content: "Domestic Economy Classic checked baggage is 20 kg / 44 lb.",
+          correlationId: "corr-2",
+          sources: [
+            {
+              title: "Checked Baggage Allowance",
+              url: "https://www.airindia.com/in/en/travel-information/baggage-guidelines/checked-baggage-allowance.html",
+            },
+          ],
+        }),
+      );
+
+    render(<EvalPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Run evaluation" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Run summary")).toBeTruthy();
+      expect(statValue("Total")).toBe("2");
+    });
+
+    expect(screen.queryByText("No evaluation run yet.")).toBeNull();
+    expect(statValue("Total")).toBe("2");
+    expect(statValue("Passed")).toBe("2");
+    expect(statValue("Failed")).toBe("0");
+    expect(statValue("Infrastructure")).toBe("0");
+    expect(statValue("Quality success")).toBe("100%");
+    expect(statValue("Dataset version")).toBe("test-1");
+    expect(statValue("Model")).toBe("openai/gpt-oss-20b");
+
+    const policy = screen.getByRole("row", { name: /Policy/ });
+    const cells = within(policy).getAllByRole("cell");
+    expect(cells[0]?.textContent).toBe("2");
+    expect(cells[1]?.textContent).toBe("2");
+    expect(cells[2]?.textContent).toBe("0");
+    expect(cells[3]?.textContent).toBe("0");
+    expect(cells[4]?.textContent).toBe("100%");
+  });
+
   it("shows an error and re-enables the button when the dataset fetch fails", async () => {
     fetchMock.mockRejectedValueOnce(new Error("Network error"));
 
@@ -280,6 +360,9 @@ describe("EvalPage", () => {
     await waitFor(() => {
       expect(screen.getByText(/Run cancelled/)).toBeTruthy();
     });
+
+    // The summary is labeled partial after cancellation.
+    expect(screen.getByText("Partial run")).toBeTruthy();
 
     // Completed result remains on screen
     expect(screen.getByText("p1")).toBeTruthy();

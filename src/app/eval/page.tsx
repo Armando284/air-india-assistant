@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
+import { DEFAULT_GROQ_MODEL } from "@/lib/ai/model-config";
 import { scoreCase } from "@/features/evaluation/score-case";
+import { CATEGORY_LABELS } from "@/features/evaluation/category-labels";
+import { buildRunSummary } from "@/features/evaluation/run-summary";
 import {
   evalDatasetSchema,
   type EvalCase,
@@ -15,6 +18,8 @@ import {
   type ChatSourceReference,
   type FlightResult,
 } from "@/features/chat/types";
+
+import { EvalRunSummary } from "./run-summary";
 
 type RawCase = {
   id: string;
@@ -29,7 +34,7 @@ type Outcome = "pass" | "fail" | "infrastructure" | "cancelled";
 
 type CaseResult = {
   id: string;
-  category: string;
+  category: EvalCategory | "";
   query: string;
   expectedOutcome: string;
   status: number | string;
@@ -50,14 +55,6 @@ type CurrentTest = {
 };
 
 type RunState = "idle" | "running" | "cancelled" | "dataset_error";
-
-const CATEGORY_LABELS: Record<EvalCategory, string> = {
-  policy: "Policy",
-  flight_search: "Flight search",
-  conversation: "Conversation",
-  abstention: "Abstention",
-  malformed: "Malformed",
-};
 
 function categoryColor(category: EvalCategory): string {
   switch (category) {
@@ -161,11 +158,17 @@ export default function EvalPage() {
   const [runState, setRunState] = useState<RunState>("idle");
   const [results, setResults] = useState<CaseResult[]>([]);
   const [version, setVersion] = useState<string | null>(null);
+  const [runStartedAt, setRunStartedAt] = useState<string | null>(null);
   const [currentTest, setCurrentTest] = useState<CurrentTest | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const cancelledRef = useRef(false);
 
   const isRunning = runState === "running";
+  const summary = useMemo(() => buildRunSummary(results), [results]);
+  const hasRun = runStartedAt != null;
+  const showSummary = hasRun && runState !== "dataset_error";
+  const showEmptyState =
+    !hasRun && runState === "idle" && results.length === 0;
 
   const runSuite = useCallback(
     async (signal: AbortSignal): Promise<void> => {
@@ -219,6 +222,7 @@ export default function EvalPage() {
 
       const evalCases = parsed.data.cases;
       setVersion(parsed.data.version);
+      setRunStartedAt(new Date().toISOString());
 
       const out: CaseResult[] = [];
       for (const [index, caze] of evalCases.entries()) {
@@ -352,6 +356,7 @@ export default function EvalPage() {
     setRunState("running");
     setResults([]);
     setCurrentTest(null);
+    setRunStartedAt(null);
 
     let datasetError: unknown = null;
 
@@ -395,7 +400,8 @@ export default function EvalPage() {
           Evaluation runner
         </h1>
         <p className="mt-1 text-sm text-ink-soft">
-          Run the curated dataset against the chat API.
+          Run the curated dataset against the chat API. Summary figures come
+          from the current run only.
           {version ? ` · Dataset version ${version}` : null}
         </p>
       </header>
@@ -478,6 +484,34 @@ export default function EvalPage() {
           </p>
           <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
             Waiting for response…
+          </p>
+        </section>
+      ) : null}
+
+      {isRunning && !currentTest && !hasRun ? (
+        <p role="status" className="mt-6 text-sm text-ink-muted">
+          Loading dataset…
+        </p>
+      ) : null}
+
+      {showSummary ? (
+        <EvalRunSummary
+          report={summary}
+          datasetVersion={version}
+          modelId={DEFAULT_GROQ_MODEL}
+          startedAt={runStartedAt}
+          partial={runState === "running" || runState === "cancelled"}
+        />
+      ) : null}
+
+      {showEmptyState ? (
+        <section className="mt-6 rounded-2xl border border-dashed border-line bg-paper-raised p-6">
+          <p className="text-sm font-medium text-ink">
+            No evaluation run yet.
+          </p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Run the dataset to compute totals, category breakdowns, and
+            end-to-end latency.
           </p>
         </section>
       ) : null}
