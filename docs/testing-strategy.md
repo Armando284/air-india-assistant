@@ -151,7 +151,9 @@ The eval runner (`src/app/eval/page.tsx`) cycles through four states:
 
 - **idle**: Ready to start a run. The "Run evaluation" button is enabled.
 - **running**: A run is in progress. The button changes to "Cancel" and a
-  second click is ignored.
+  second click is ignored. A live "Running" panel shows the active case one at
+  a time — category, case id, query, expected outcome, and `Case n of total` —
+  so the operator can see which test is executing before its result arrives.
 - **cancelled**: The run was cancelled by the operator. Completed case results
   remain on screen; later cases are not executed. The button returns to
   "Run evaluation".
@@ -162,4 +164,11 @@ Per-case outcomes are one of: PASS (all deterministic checks held), FAIL (a
 deterministic check failed), INFRASTRUCTURE (network/5xx/provider failure —
 not a wrong answer), or CANCELLED (run was aborted before the case completed).
 PASS/FAIL is driven by the deterministic scorer, not by the HTTP `ok` field.
+
+Each case is posted to `/api/chat` with its prior turns as `messages` and the
+last turn as `currentMessage`, preserving assistant metadata so follow-ups can
+resolve earlier structured results. The runner passes the API's `sources` and
+`flightResults` through the same Zod schemas the chat client uses before
+scoring, so flight-accuracy checks evaluate real returned flights rather than
+an empty list.
 

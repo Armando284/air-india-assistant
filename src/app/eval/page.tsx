@@ -1,10 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
+import { DEFAULT_GROQ_MODEL } from "@/lib/ai/model-config";
 import { scoreCase } from "@/features/evaluation/score-case";
-import { evalDatasetSchema, type EvalCase } from "@/features/evaluation/dataset.schema";
+import { CATEGORY_LABELS } from "@/features/evaluation/category-labels";
+import { buildRunSummary } from "@/features/evaluation/run-summary";
+import {
+  evalDatasetSchema,
+  type EvalCase,
+  type EvalCategory,
+} from "@/features/evaluation/dataset.schema";
+import {
+  chatSourceReferenceSchema,
+  flightResultSchema,
+  type ChatSourceReference,
+  type FlightResult,
+} from "@/features/chat/types";
+
+import { EvalRunSummary } from "./run-summary";
 
 type RawCase = {
   id: string;
@@ -19,7 +34,7 @@ type Outcome = "pass" | "fail" | "infrastructure" | "cancelled";
 
 type CaseResult = {
   id: string;
-  category: string;
+  category: EvalCategory | "";
   query: string;
   expectedOutcome: string;
   status: number | string;
@@ -29,7 +44,56 @@ type CaseResult = {
   correlationId?: string;
 };
 
+/** The case currently waiting on the chat API, rendered one at a time. */
+type CurrentTest = {
+  index: number;
+  total: number;
+  id: string;
+  category: EvalCategory;
+  query: string;
+  expectedOutcome: string;
+};
+
 type RunState = "idle" | "running" | "cancelled" | "dataset_error";
+
+function categoryColor(category: EvalCategory): string {
+  switch (category) {
+    case "policy":
+      return "bg-brass-soft/25 text-brass-strong";
+    case "flight_search":
+      return "bg-vermillion/10 text-vermillion";
+    case "conversation":
+      return "bg-success/10 text-success";
+    case "abstention":
+      return "bg-warn/10 text-warn";
+    case "malformed":
+      return "bg-danger/10 text-danger";
+  }
+}
+
+function parseSources(value: unknown): ChatSourceReference[] | undefined {
+  const parsed = chatSourceReferenceSchema.array().safeParse(value);
+  return parsed.success ? parsed.data : undefined;
+}
+
+function parseFlightResults(value: unknown): FlightResult[] | undefined {
+  const parsed = flightResultSchema.array().safeParse(value);
+  return parsed.success ? parsed.data : undefined;
+}
+
+/**
+ * Maps a dataset turn to the wire shape accepted by the chat API, preserving
+ * assistant metadata so follow-ups can resolve prior structured results.
+ */
+function toRequestMessage(turn: EvalCase["turns"][number]) {
+  return {
+    id: turn.id,
+    role: turn.role,
+    content: turn.content,
+    createdAt: turn.createdAt,
+    ...(turn.metadata ? { metadata: turn.metadata } : {}),
+  };
+}
 
 function buildExpectedOutcome(caze: EvalCase): string {
   const parts: string[] = [];
@@ -94,10 +158,17 @@ export default function EvalPage() {
   const [runState, setRunState] = useState<RunState>("idle");
   const [results, setResults] = useState<CaseResult[]>([]);
   const [version, setVersion] = useState<string | null>(null);
+  const [runStartedAt, setRunStartedAt] = useState<string | null>(null);
+  const [currentTest, setCurrentTest] = useState<CurrentTest | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const cancelledRef = useRef(false);
 
   const isRunning = runState === "running";
+  const summary = useMemo(() => buildRunSummary(results), [results]);
+  const hasRun = runStartedAt != null;
+  const showSummary = hasRun && runState !== "dataset_error";
+  const showEmptyState =
+    !hasRun && runState === "idle" && results.length === 0;
 
   const runSuite = useCallback(
     async (signal: AbortSignal): Promise<void> => {
@@ -150,17 +221,29 @@ export default function EvalPage() {
       }
 
       const evalCases = parsed.data.cases;
-      setVersion(data.version);
+      setVersion(parsed.data.version);
+      setRunStartedAt(new Date().toISOString());
 
       const out: CaseResult[] = [];
-      for (const caze of evalCases) {
+      for (const [index, caze] of evalCases.entries()) {
         if (signal.aborted) {
           break;
         }
 
-        const query = caze.turns[caze.turns.length - 1].content;
+        const currentTurn = caze.turns[caze.turns.length - 1];
+        const history = caze.turns.slice(0, -1).map(toRequestMessage);
+        const query = currentTurn.content;
         const expectedOutcome = buildExpectedOutcome(caze);
         const start = performance.now();
+
+        setCurrentTest({
+          index: index + 1,
+          total: evalCases.length,
+          id: caze.id,
+          category: caze.category,
+          query,
+          expectedOutcome,
+        });
 
         try {
           const r = await fetch("/api/chat", {
@@ -168,13 +251,8 @@ export default function EvalPage() {
             headers: { "Content-Type": "application/json" },
             signal,
             body: JSON.stringify({
-              messages: [],
-              currentMessage: {
-                role: "user",
-                content: query,
-                id: caze.id,
-                createdAt: new Date().toISOString(),
-              },
+              messages: history,
+              currentMessage: toRequestMessage(currentTurn),
             }),
           });
 
@@ -183,7 +261,8 @@ export default function EvalPage() {
             ok: boolean;
             content?: string;
             error?: string;
-            sources?: Array<{ title: string; url: string; snippet?: string }>;
+            sources?: unknown;
+            flightResults?: unknown;
             correlationId?: string;
           };
 
@@ -208,7 +287,8 @@ export default function EvalPage() {
           const observed = {
             status: r.status,
             content: json.content,
-            sources: json.sources,
+            sources: parseSources(json.sources),
+            flightResults: parseFlightResults(json.flightResults),
             correlationId: json.correlationId,
           };
 
@@ -275,6 +355,8 @@ export default function EvalPage() {
     abortRef.current = new AbortController();
     setRunState("running");
     setResults([]);
+    setCurrentTest(null);
+    setRunStartedAt(null);
 
     let datasetError: unknown = null;
 
@@ -284,6 +366,7 @@ export default function EvalPage() {
       datasetError = e;
     } finally {
       abortRef.current = null;
+      setCurrentTest(null);
       const wasCancelled = cancelledRef.current;
       cancelledRef.current = false;
       if (datasetError) {
@@ -317,7 +400,8 @@ export default function EvalPage() {
           Evaluation runner
         </h1>
         <p className="mt-1 text-sm text-ink-soft">
-          Run the curated dataset against the chat API.
+          Run the curated dataset against the chat API. Summary figures come
+          from the current run only.
           {version ? ` · Dataset version ${version}` : null}
         </p>
       </header>
@@ -350,6 +434,88 @@ export default function EvalPage() {
           </span>
         )}
       </div>
+
+      {currentTest ? (
+        <section
+          aria-live="polite"
+          aria-atomic="true"
+          className="mt-6 rounded-2xl border border-line-strong bg-paper-raised p-4 shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="size-2.5 rounded-full bg-vermillion motion-safe:animate-pulse"
+              />
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-muted">
+                Running
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${categoryColor(currentTest.category)}`}
+              >
+                {CATEGORY_LABELS[currentTest.category]}
+              </span>
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+                {currentTest.id}
+              </span>
+            </div>
+            <span className="font-mono text-xs text-ink-muted">
+              Case {currentTest.index} of {currentTest.total}
+            </span>
+          </div>
+          <div
+            aria-hidden="true"
+            className="mt-3 h-1 overflow-hidden rounded-full bg-paper-sunken"
+          >
+            <div
+              className="h-full rounded-full bg-vermillion transition-[width] duration-300 ease-out"
+              style={{
+                width: `${Math.round(
+                  ((currentTest.index - 1) / currentTest.total) * 100,
+                )}%`,
+              }}
+            />
+          </div>
+          <p className="mt-3 text-sm text-ink">
+            Query: {currentTest.query.trim().length > 0 ? currentTest.query : "(empty message)"}
+          </p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Expected: {currentTest.expectedOutcome}
+          </p>
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+            Waiting for response…
+          </p>
+        </section>
+      ) : null}
+
+      {isRunning && !currentTest && !hasRun ? (
+        <p role="status" className="mt-6 text-sm text-ink-muted">
+          Loading dataset…
+        </p>
+      ) : null}
+
+      {showSummary ? (
+        <EvalRunSummary
+          report={summary}
+          datasetVersion={version}
+          modelId={DEFAULT_GROQ_MODEL}
+          startedAt={runStartedAt}
+          partial={runState === "running" || runState === "cancelled"}
+        />
+      ) : null}
+
+      {showEmptyState ? (
+        <section className="mt-6 rounded-2xl border border-dashed border-line bg-paper-raised p-6">
+          <p className="text-sm font-medium text-ink">
+            No evaluation run yet.
+          </p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Run the dataset to compute totals, category breakdowns, and
+            end-to-end latency.
+          </p>
+        </section>
+      ) : null}
+
       <section className="mt-8 grid gap-4">
         {results.map((r) => (
           <article

@@ -87,6 +87,26 @@ corepack pnpm ingest
 
 `pnpm ingest` loads `.env` when present, validates the curated corpus in `data/knowledge/`, and idempotently indexes it into `WEAVIATE_COLLECTION`. Re-running with an unchanged corpus performs no embeddings. See `docs/knowledge-ingestion.md` for the corpus, metadata, quota assumptions, and update procedure.
 
+## Evaluation
+
+`/eval` runs the versioned 30-case dataset against the real chat API and shows
+totals, per-category counts, quality success, per-check failure reasons, and
+end-to-end latency (min, average, p50, p95, max). Before a run the page shows an
+empty state; a cancelled run is labelled partial. Figures come only from the
+current in-memory run.
+
+```bash
+corepack pnpm dev
+# open http://localhost:3000/eval and choose "Run evaluation"
+```
+
+The canonical dataset is `data/eval-dataset.json` (currently version
+`2026-12-13.r1`); `public/eval-dataset.json` is generated from it. A full
+production run spends Groq and Weaviate free-tier quota, so keep full runs local
+and use a small manual smoke against the deployed app. See
+`docs/evaluation.md` for metric definitions, latency limitations, production
+guidance, and the checked-in real sample report (`docs/eval-sample-report.json`).
+
 ## Deployment (Vercel)
 
 1. Import the GitHub repository into Vercel.
@@ -99,7 +119,7 @@ See `docs/deployment.md` for the deployment checklist.
 ## Repository navigation
 
 - `specs/` — feature requirements and acceptance criteria
-- `docs/` — architecture, decisions, testing, deployment, traceability, and knowledge ingestion
+- `docs/` — architecture, decisions, testing, deployment, traceability, evaluation, and knowledge ingestion
 - `src/` — application code
 - `src/features/knowledge/ingestion/` — normalization, chunking, and ingestion orchestration
 - `scripts/ingest-knowledge.ts` — reproducible ingestion command

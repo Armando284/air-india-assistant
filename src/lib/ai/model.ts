@@ -4,7 +4,9 @@ import { groq } from "@ai-sdk/groq";
 import { getServerEnv } from "@/lib/env";
 import type { ChatRequestMessage } from "@/features/chat/types";
 
-export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
+import { DEFAULT_GROQ_MODEL } from "./model-config";
+
+export { DEFAULT_GROQ_MODEL };
 
 export type ModelErrorKind =
   | "invalid_request"
