@@ -122,6 +122,27 @@ API keys, bearer tokens, or credential-bearing URLs, and
 `src/features/evaluation/sample-report.test.ts` guards its structure and secret
 hygiene.
 
+## Known gaps in the sample report
+
+Every non-passing case in `docs/eval-sample-report.json` is mapped to a tracked
+GitHub Issue. The failures are classified by type rather than lumped together:
+
+| Failures | Type | Issue |
+| --- | --- | --- |
+| `f2`, `f4`, `f5` | Dataset/scorer defect: clarification is not an abstention and `f2` lacks a date | #93 |
+| `m2`, `m3` | Contract decision: when the chat API should return HTTP 400 | #94 |
+| `f1` | Dataset defect: expected flight is not in the relative-date fixtures | #95 |
+| `c1` | Dataset defect: follow-up turn labeled `flight_search` | #96 |
+| `p3`, `p9`, `c5` | Product bug: policy-detection false negatives and one false positive | #97 |
+| `c4`, `f6` | Product bug: follow-up routing and flight-detail formatting | #98 |
+| `p1`, `p10` | Product bug: grounded answers omit required source details | #99 |
+| `a1`–`a5` | Contract decision: acceptable abstention wording and out-of-scope taxonomy | #100 |
+
+Dataset and scorer issues (#93, #95, #96) change expectations, not product
+behavior. Contract issues (#94, #100) need a product decision first. Product
+bugs (#97, #98, #99) require implementation changes. Regenerate and re-commit
+the sample report after any of these change.
+
 ## Model-assisted review
 
 The optional review rubric (`src/features/evaluation/review-rubric.ts`) and
